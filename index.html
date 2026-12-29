@@ -27,8 +27,8 @@ function falar(t){const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechS
 async function enviar(p){
  if(!p)return;add('Você',p);txt.value='';
  try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+localStorage.getItem('k'),{
-   method:'POST',headers:{'Content-Type':'application/json'},
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{
+   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':localStorage.getItem('k').trim()},
    body:JSON.stringify({systemInstruction:{parts:[{text:'Você é o JARVIS, assistente pessoal. Responda em português do Brasil, curto e direto.'}]},contents:[{parts:[{text:p}]}]})});
   const d=await r.json();
   const t=d.candidates[0].content.parts[0].text;
