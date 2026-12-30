@@ -92,7 +92,11 @@ input{min-height:45px;border-radius:11px;background:rgba(2,12,23,.88);border-col
 
 /* Holograma de partículas inspirado na referência do vídeo */
 .hero{background:radial-gradient(ellipse at 50% 48%,rgba(13,69,111,.22),transparent 58%),linear-gradient(180deg,#061326,#020812);border-color:rgba(78,164,220,.14);box-shadow:0 18px 55px rgba(0,0,0,.38)}
-.hologram-wrap{height:270px;max-width:460px;margin:0 auto 5px;position:relative;overflow:hidden}
+.hologram-wrap{height:310px;max-width:520px;margin:0 auto 5px;position:relative;overflow:hidden;isolation:isolate}
+.hologram-wrap:before{content:"";position:absolute;inset:8% 12%;border:1px solid rgba(126,177,224,.055);border-radius:50%;transform:scaleY(.38);pointer-events:none}
+.hologram-wrap:after{content:"";position:absolute;left:8%;right:8%;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(135,196,244,.13),transparent);pointer-events:none}
+.holo-readout{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font:8px/1.4 monospace;letter-spacing:1.4px;color:rgba(156,190,222,.42)}
+.holo-readout b{color:rgba(179,220,250,.68);font-weight:500}
 #holo{width:100%;height:100%;display:block;filter:drop-shadow(0 0 9px rgba(64,164,255,.38))}
 .holo-label{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:3px;color:rgba(143,205,245,.62);white-space:nowrap}
 .holo-label span{color:#7de5ff;text-shadow:0 0 9px #48cfff}
@@ -155,7 +159,7 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <section id="home">
 <div class="panel hero">
 <div class="clock" id="clock">00:00:00</div>
-<div class="core-wrap hologram-wrap"><canvas id="holo" aria-label="Holograma de partículas do JARVIS"></canvas><div class="holo-label">NEURAL CORE <span>●</span></div></div>
+<div class="core-wrap hologram-wrap"><canvas id="holo" aria-label="Holograma de partículas do JARVIS"></canvas><div class="holo-readout"><span>CORE / 01</span><span id="coreState">STANDBY</span></div><div class="holo-label">NEURAL CORE <span>●</span></div></div>
 <div class="eyebrow">SISTEMA DE INTELIGÊNCIA PESSOAL</div>
 <p id="greeting" class="sub">Todos os sistemas em espera. Aguardando comando.</p>
 <button class="btn primary mic" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
@@ -234,7 +238,8 @@ let jarvisSpeaking=false;
 function setSpeaking(active){
  jarvisSpeaking=active;
  document.body.classList.toggle('jarvis-speaking',active);
- if($('status'))$('status').textContent=active?'● FALANDO':'● SISTEMA ONLINE';
+ if($('status')&&$('status').textContent!=='● OUVINDO'&&$('status').textContent!=='● PENSANDO...')$('status').textContent=active?'● FALANDO':'● SISTEMA ONLINE';
+ if($('coreState'))$('coreState').textContent=active?'VOICE ACTIVE':'STANDBY';
 }
 function availableVoices(){
  if(!('speechSynthesis'in window))return [];
@@ -350,30 +355,31 @@ function startVoice(){
  recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;
  $('status').textContent='● OUVINDO';
  recognition.onresult=e=>{$('command').value=e.results[0][0].transcript;sendCommand()};
- recognition.onerror=()=>{$('status').textContent='● SISTEMA ONLINE';message('Não consegui ouvir. Tente novamente.')};
+ recognition.onerror=e=>{$('status').textContent='● SISTEMA ONLINE';message(e.error==='not-allowed'?'Permissão do microfone negada. Libere o acesso nas configurações do navegador.':'Não consegui ouvir. Tente novamente.')};
  recognition.onend=()=>{$('status').textContent='● SISTEMA ONLINE'};
  try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
 }
 async function askAI(promptText){
  const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
+ if(!navigator.onLine){reply('Sem conexão com a internet.');return}
  if(aiController)aiController.abort();
  const controller=new AbortController();aiController=controller;const current=++requestNumber;
  let timedOut=false;
- const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},25000);
+ const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},18000);
  $('status').textContent='● PENSANDO...';
  try{
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
    method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, assistente virtual. Responda em português brasileiro, de forma natural, direta e breve. Não diga que fez algo que não pode executar.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.3,maxOutputTokens:120,candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL'}}})
+   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL'}}})
   });
   const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Erro na API');
   if(current!==requestNumber)return;
   const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui gerar uma resposta.';
   reply(answer);
  }catch(e){
-  if(e.name!=='AbortError'&&current===requestNumber)reply('Não consegui acessar o Gemini. Confira a internet e as configurações.');
-  else if(timedOut&&current===requestNumber)reply('O Gemini demorou demais para responder. Tente novamente em alguns instantes.');
+  if(timedOut&&current===requestNumber)reply('O Gemini demorou para responder. Tente novamente.');
+  else if(e.name!=='AbortError'&&current===requestNumber)reply('Não consegui acessar o Gemini. Confira a internet, o nome do modelo e a chave configurada.');
  }finally{
   clearTimeout(timeoutId);
   if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}
@@ -404,13 +410,13 @@ function updateClock(){
 function initHologram(){
  const canvas=$('holo');if(!canvas)return;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,points=[],raf=0,angle=0;
+ let w=0,h=0,points=[],raf=null,angle=0,staticMode=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let visible=!document.hidden;
  function resize(){
-  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
   w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   points=[];
-  const count=820;
+  const count=640;
   for(let i=0;i<count;i++){
    const y=-1+2*(i+.5)/count;
    const a=i*2.3999632297;
@@ -447,11 +453,10 @@ function initHologram(){
    ctx.beginPath();ctx.ellipse(cx,cy+scale*.66+k*7,scale*(.55+k*.12),7+k*2,0,0,Math.PI*2);ctx.stroke();
   }
   ctx.globalCompositeOperation='source-over';
-  raf=requestAnimationFrame(draw);
+  if(!staticMode&&visible)raf=requestAnimationFrame(draw);
  }
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){resize();draw();cancelAnimationFrame(raf);return}
  resize();draw();window.addEventListener('resize',resize,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!raf)draw()});
+ document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(!visible&&raf!==null){cancelAnimationFrame(raf);raf=null}else if(visible&&!staticMode&&raf===null){draw()}});
 }
 
 initHologram();
