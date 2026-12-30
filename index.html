@@ -360,7 +360,7 @@ function startVoice(){
  try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
 }
 async function askAI(promptText){
- const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
+ const key=localStorage.getItem('jarvis_key'),model=(localStorage.getItem('jarvis_model')||'gemini-3.5-flash').trim();
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
  if(!navigator.onLine){reply('Sem conexão com a internet.');return}
  if(aiController)aiController.abort();
@@ -369,17 +369,32 @@ async function askAI(promptText){
  const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},18000);
  $('status').textContent='● PENSANDO...';
  try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
-   method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL'}}})
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:controller.signal,
+   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1}})
   });
-  const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Erro na API');
+  let data={};try{data=await r.json()}catch{}
+  if(!r.ok){
+   const apiMessage=data.error?.message||'A API não retornou detalhes.';
+   const apiStatus=data.error?.status||'';
+   const detail='HTTP '+r.status+(apiStatus?' ('+apiStatus+')':'')+': '+apiMessage;
+   const err=new Error(detail);err.httpStatus=r.status;throw err;
+  }
   if(current!==requestNumber)return;
   const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui gerar uma resposta.';
   reply(answer);
  }catch(e){
-  if(timedOut&&current===requestNumber)reply('O Gemini demorou para responder. Tente novamente.');
-  else if(e.name!=='AbortError'&&current===requestNumber)reply('Não consegui acessar o Gemini. Confira a internet, o nome do modelo e a chave configurada.');
+  if(current!==requestNumber)return;
+  if(timedOut)reply('O Gemini demorou para responder. Tente novamente.');
+  else if(e.name!=='AbortError'){
+   let msg='Falha ao acessar o Gemini: '+String(e.message||'erro desconhecido').slice(0,220);
+   if(e.httpStatus===400)msg+=' Confira o nome do modelo e os parâmetros.';
+   if(e.httpStatus===401)msg='A chave da API Gemini parece inválida ou expirada. Confira a chave no Google AI Studio.';
+   if(e.httpStatus===403)msg='A chave não tem permissão para usar esse modelo ou o projeto está restrito. Confira as permissões no Google AI Studio.';
+   if(e.httpStatus===404)msg='Esse modelo não foi encontrado ou não está disponível para sua chave. Na aba Ajustes, tente gemini-2.5-flash.';
+   if(e.httpStatus===429)msg='O limite gratuito de requisições foi atingido. Aguarde um pouco e tente novamente.';
+   reply(msg);
+  }
  }finally{
   clearTimeout(timeoutId);
   if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}
