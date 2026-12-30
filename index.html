@@ -1404,6 +1404,30 @@ function showComputerVisionResults(text,objects){
  computerVisionLastObjects=unique;$('computerVisionCount').textContent=unique.length+' DETECTADOS';
  unique.forEach(name=>{const row=document.createElement('div');row.className='helmet-object';const label=document.createElement('span');label.textContent=name;const link=document.createElement('a');link.href='https://www.google.com/search?q='+encodeURIComponent(name);link.target='_blank';link.rel='noopener';link.textContent='PESQUISAR ↗';row.append(label,link);root.appendChild(row)});
 }
+let computerVisionLookupCache={};
+async function enrichComputerVisionObjects(objects){
+ const root=$('computerVisionResults');if(!root)return;
+ const unique=[...new Set((objects||[]).map(x=>String(x).trim()).filter(Boolean))].slice(0,5);
+ if(!unique.length)return;
+ const heading=document.createElement('p');heading.textContent='PESQUISA AUTOMÁTICA / FONTES PÚBLICAS';heading.style.color='#70dfff';root.appendChild(heading);
+ await Promise.all(unique.map(async name=>{
+  const row=document.createElement('div');row.className='helmet-object';const label=document.createElement('span');label.textContent=name;const detail=document.createElement('span');detail.textContent='Pesquisando...';detail.style.color='#7eaec3';row.append(label,detail);root.appendChild(row);
+  try{
+   let info=computerVisionLookupCache[name.toLowerCase()];
+   if(!info){
+    const search=await fetch('https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(name)+'&format=json&origin=*&srlimit=1');
+    if(!search.ok)throw Error('Pesquisa indisponível');
+    const result=await search.json(),hit=result.query?.search?.[0];if(!hit)throw Error('Sem resultado');
+    const summary=await fetch('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title.replace(/ /g,'_')));
+    if(!summary.ok)throw Error('Resumo indisponível');
+    const page=await summary.json();info={title:page.title||hit.title,extract:page.extract||'Não há resumo disponível.',url:page.content_urls?.desktop?.page||('https://pt.wikipedia.org/wiki/'+encodeURIComponent(hit.title.replace(/ /g,'_')))};
+    computerVisionLookupCache[name.toLowerCase()]=info;
+   }
+   detail.textContent=String(info.extract).slice(0,240);
+   const link=document.createElement('a');link.href=info.url;link.target='_blank';link.rel='noopener';link.textContent='WIKIPÉDIA ↗';row.appendChild(link);
+  }catch{detail.textContent='Não encontrei uma referência confiável na Wikipédia.';const link=document.createElement('a');link.href='https://www.google.com/search?q='+encodeURIComponent(name);link.target='_blank';link.rel='noopener';link.textContent='BUSCAR NA WEB ↗';row.appendChild(link)}
+ }));
+}
 async function analyzeComputerVision(){
  if(!computerVisionStream){reply('Ative a câmera antes de solicitar uma análise.');return}
  if(computerVisionBusy)return;
@@ -1428,6 +1452,7 @@ async function analyzeComputerVision(){
   let objects=match?match[1].split(/[;\n,•]+/).map(x=>x.replace(/^[-*\d.)\s]+/,'').trim()).filter(Boolean):[];
   if(!objects.length){objects=answer.split('\n').filter(x=>/^[•*-]/.test(x)).map(x=>x.replace(/^[•*-]\s*/,''));}
   showComputerVisionResults(answer,objects);
+  await enrichComputerVisionObjects(objects);
   setComputerVisionState('VISION ANALYSIS COMPLETE');
   $('computerStatus').textContent='ANÁLISE VISUAL CONCLUÍDA';
  }catch(err){
