@@ -486,6 +486,40 @@ body.computer-mode .computer-actions .btn{min-height:30px!important;margin:0!imp
 body.computer-mode .computer-feed{display:none!important}
 @media(max-width:760px){body.computer-mode main{padding:4px!important}body.computer-mode #computer{grid-template-rows:34px minmax(0,1fr) 40px!important;gap:4px!important}body.computer-mode .computer-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:4px!important}body.computer-mode .helmet-rail{display:none!important}body.computer-mode .computer-core{padding:5px!important;gap:4px!important}body.computer-mode .computer-orb{width:min(13vh,90px)!important}body.computer-mode .computer-side{grid-template-rows:minmax(52px,.8fr) minmax(70px,1.5fr) auto!important;gap:4px!important}body.computer-mode .computer-panel{padding:4px!important}body.computer-mode .computer-actions{gap:3px!important}body.computer-mode .computer-actions .btn{font-size:7px!important;padding:4px 5px!important}}
 @media(max-height:430px){body.computer-mode #computer{grid-template-rows:30px minmax(0,1fr) 36px!important;gap:3px!important}body.computer-mode .computer-grid{grid-template-columns:minmax(85px,.65fr) minmax(180px,1.45fr) minmax(140px,1fr)!important}body.computer-mode .computer-orb{width:min(12vh,80px)!important}body.computer-mode .helmet-camera{flex-basis:36%!important;min-height:55px!important}}
+
+/* J.A.R.V.I.S. holographic reactor: the central hologram is also the camera control */
+body.computer-mode .computer-orb{
+ appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;position:relative!important;
+ flex:0 0 auto!important;width:clamp(92px,22vh,172px)!important;max-width:48%!important;aspect-ratio:1!important;height:auto!important;
+ margin:5px auto!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;
+ color:#c9f7ff!important;cursor:pointer!important;touch-action:manipulation!important;outline:none!important;
+ box-shadow:none!important;animation:jarvisOrbFloat 5s ease-in-out infinite!important;overflow:visible!important;
+}
+body.computer-mode .computer-orb:before{inset:-9%!important;border:1px solid rgba(85,213,255,.42)!important;border-right-color:transparent!important;border-left-color:rgba(85,213,255,.12)!important;border-radius:50%!important;animation:jarvisRingSpin 12s linear infinite!important}
+body.computer-mode .computer-orb:after{inset:-17%!important;border:1px dashed rgba(105,204,255,.34)!important;border-radius:50%!important;animation:jarvisRingSpin 22s linear infinite reverse!important}
+body.computer-mode .computer-orb-inner{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;overflow:hidden!important;border-radius:50%!important;background:radial-gradient(circle at 50% 48%,rgba(119,241,255,.28) 0,rgba(28,133,199,.15) 28%,rgba(2,17,39,.88) 60%,rgba(1,8,19,.96) 76%)!important;border:1px solid rgba(135,230,255,.8)!important;box-shadow:0 0 12px rgba(68,202,255,.75),0 0 35px rgba(20,138,220,.36),inset 0 0 25px rgba(74,199,255,.35)!important}
+body.computer-mode .jarvis-core-halo{position:absolute;inset:8%;border-radius:50%;border:1px solid rgba(133,237,255,.65);box-shadow:0 0 15px rgba(87,215,255,.28),inset 0 0 15px rgba(87,215,255,.18)}
+body.computer-mode .jarvis-core-ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+body.computer-mode .ring-one{width:78%;height:78%;border:2px solid transparent;border-top-color:#d7fbff;border-right-color:#62dfff;box-shadow:0 0 9px rgba(95,222,255,.75);animation:jarvisRingSpin 4s linear infinite}
+body.computer-mode .ring-two{width:62%;height:62%;border:1px dashed rgba(128,228,255,.85);animation:jarvisRingSpin 8s linear infinite reverse}
+body.computer-mode .ring-three{width:43%;height:43%;border:2px solid rgba(139,239,255,.72);border-left-color:transparent;border-bottom-color:rgba(55,160,245,.4);box-shadow:0 0 12px rgba(92,213,255,.45);animation:jarvisRingSpin 3s linear infinite}
+body.computer-mode .jarvis-core-center{position:absolute;inset:30%;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:50%;background:radial-gradient(circle,rgba(180,249,255,.95),rgba(40,166,225,.7) 24%,rgba(4,33,65,.1) 72%);box-shadow:0 0 24px rgba(111,226,255,.8);text-shadow:0 0 10px #fff}
+body.computer-mode .jarvis-core-star{font-size:clamp(15px,4vh,28px);line-height:1;color:#efffff;filter:drop-shadow(0 0 7px #7deaff)}
+body.computer-mode .jarvis-core-word{margin-top:3px;font:600 clamp(5px,.8vh,8px) monospace;letter-spacing:1px;color:#e3fcff;white-space:nowrap}
+body.computer-mode .jarvis-core-tick{position:absolute;left:50%;top:50%;width:2px;height:7%;background:linear-gradient(#c9faff,transparent);transform-origin:50% 0;box-shadow:0 0 5px #70dfff}
+body.computer-mode .tick-a{transform:rotate(0deg) translateY(-47px)}body.computer-mode .tick-b{transform:rotate(90deg) translateY(-47px)}body.computer-mode .tick-c{transform:rotate(180deg) translateY(-47px)}body.computer-mode .tick-d{transform:rotate(270deg) translateY(-47px)}
+body.computer-mode .jarvis-orb-caption{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);width:max-content;max-width:160%;font:6px monospace;letter-spacing:1px;color:#8bdfff;text-shadow:0 0 8px rgba(63,190,255,.75);white-space:nowrap}
+body.computer-mode .computer-orb.camera-active .computer-orb-inner{border-color:#a7ffe9!important;box-shadow:0 0 16px rgba(110,255,213,.8),0 0 40px rgba(35,220,180,.3),inset 0 0 30px rgba(75,255,205,.25)!important}
+body.computer-mode .computer-orb.camera-active .jarvis-core-center{background:radial-gradient(circle,rgba(198,255,239,.98),rgba(45,221,176,.68) 28%,rgba(4,55,52,.1) 75%)}
+body.computer-mode .computer-orb.camera-starting .computer-orb-inner{animation:jarvisConnectPulse .7s ease-in-out infinite alternate}
+body.computer-mode .computer-orb:focus-visible{outline:2px solid #9ceeff!important;outline-offset:14px!important}
+@keyframes jarvisRingSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes jarvisOrbFloat{0%,100%{filter:brightness(.94);transform:translateY(0)}50%{filter:brightness(1.18);transform:translateY(-2px)}}
+@keyframes jarvisConnectPulse{to{filter:brightness(1.65);box-shadow:0 0 32px rgba(83,225,255,.9),inset 0 0 35px rgba(83,225,255,.5)}}
+body.computer-mode .computer-actions{gap:5px!important}
+@media(max-height:430px){body.computer-mode .computer-orb{width:clamp(88px,23vh,130px)!important;max-width:46%!important}body.computer-mode .jarvis-orb-caption{bottom:-16px;font-size:5px}}
+@media(prefers-reduced-motion:reduce){body.computer-mode .computer-orb,body.computer-mode .computer-orb:before,body.computer-mode .computer-orb:after,body.computer-mode .jarvis-core-ring,body.computer-mode .computer-orb-inner{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -545,21 +579,18 @@ body.computer-mode .computer-feed{display:none!important}
     <video id="computerVisionVideo" autoplay playsinline muted></video>
     <div class="helmet-camera-overlay"><span id="computerVisionState">OPTICAL SENSOR / STANDBY</span><span class="helmet-scanline"></span><span class="helmet-camera-corners">＋</span></div>
     <div class="helmet-camera-placeholder" id="computerVisionPlaceholder">VISUAL SENSOR OFFLINE<br><small>ATIVE A CÂMERA PARA INICIAR A VISÃO J.A.R.V.I.S.</small></div>
-   </div><div class="computer-orb"><div class="computer-orb-inner" aria-label="Avatar holográfico de inteligência artificial">
-    <svg class="computer-avatar" viewBox="0 0 180 180" role="img" aria-label="Rosto holográfico">
-     <defs><linearGradient id="avatarGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7fbff"/><stop offset=".48" stop-color="#62d9ff"/><stop offset="1" stop-color="#1675c9"/></linearGradient><filter id="avatarBlur"><feGaussianBlur stdDeviation="3"/></filter></defs>
-     <path d="M90 17c-34 0-57 25-57 62v31c0 31 23 53 57 53s57-22 57-53V79c0-37-23-62-57-62Z" fill="#2aa9ed" opacity=".13" filter="url(#avatarBlur)"/>
-     <path d="M90 22c-29 0-48 22-48 55v31c0 28 19 48 48 48s48-20 48-48V77c0-33-19-55-48-55Z" fill="#071d32" stroke="url(#avatarGlow)" stroke-width="2.4"/>
-     <path d="M54 78c8-23 20-35 36-35s28 12 36 35M57 112c8 16 19 24 33 24s25-8 33-24" fill="none" stroke="#65dfff" stroke-width="2" opacity=".65"/>
-     <path d="M59 83h23m16 0h23M82 83l8 5 8-5M77 111h26" fill="none" stroke="#b8f5ff" stroke-width="3" stroke-linecap="round"/>
-     <path d="M42 92h-9m114 0h-9M90 22V9m0 158v-11" stroke="#9beeff" stroke-width="2" opacity=".8"/>
-     <circle cx="68" cy="83" r="3" fill="#d8fbff"/><circle cx="112" cy="83" r="3" fill="#d8fbff"/>
-    </svg>
-   </div><i></i><b></b></div><div class="computer-core-foot">J.A.R.V.I.S. <span>●</span> PERSONAL AI</div><div class="computer-response" id="computerResponse">Aguardando sua solicitação.</div></div>
+   </div><button class="computer-orb" id="computerVisionToggle" type="button" onclick="toggleComputerVision()" aria-label="Ligar câmera pelo holograma" aria-pressed="false">
+    <span class="computer-orb-inner" aria-hidden="true">
+     <span class="jarvis-core-halo"></span><span class="jarvis-core-ring ring-one"></span><span class="jarvis-core-ring ring-two"></span><span class="jarvis-core-ring ring-three"></span>
+     <span class="jarvis-core-center"><span class="jarvis-core-star">✧</span><span class="jarvis-core-word">J.A.R.V.I.S.</span></span>
+     <span class="jarvis-core-tick tick-a"></span><span class="jarvis-core-tick tick-b"></span><span class="jarvis-core-tick tick-c"></span><span class="jarvis-core-tick tick-d"></span>
+    </span>
+    <span class="jarvis-orb-caption" id="computerOrbCameraLabel">TOQUE PARA LIGAR A CÂMERA</span>
+   </button><i></i><b></b></div><div class="computer-core-foot">J.A.R.V.I.S. <span>●</span> PERSONAL AI</div><div class="computer-response" id="computerResponse">Aguardando sua solicitação.</div></div>
   <div class="computer-side"><div class="panel computer-panel helmet-analysis-panel"><div class="computer-panel-title"><span>OBJECT RECOGNITION</span><span id="computerVisionCount">0 DETECTADOS</span></div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando análise da câmera.</div></div>
   <div class="panel computer-panel"><div class="computer-panel-title"><span>VISUAL INTELLIGENCE FEED</span><span>● LIVE</span></div><div id="computerNews" class="computer-news"><div class="computer-empty">Carregando imagens de notícias...</div></div></div><div class="panel computer-panel computer-system"><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div></div>
  </div>
- <div class="computer-bottom"><div class="computer-actions"><button class="btn primary" id="computerVisionToggle" onclick="toggleComputerVision()">◉ LIGAR CÂMERA</button><button class="btn" id="computerVisionAnalyze" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR AGORA</button><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
+ <div class="computer-bottom"><div class="computer-actions"><button class="btn" id="computerVisionAnalyze" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR AGORA</button><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
 </section>
 
 <section id="apps" class="hidden">
@@ -1435,7 +1466,7 @@ const savedModel=localStorage.getItem('jarvis_model');if(!savedModel)localStorag
 let computerVisionStream=null,computerVisionStarting=false,computerVisionAnalyzing=false,computerVisionAuto=false,computerVisionTimer=null,computerVisionGeneration=0,computerVisionRequest=null,computerVisionLastObjects=[];
 const computerVisionLookupCache=Object.create(null);
 function setComputerVisionState(v){const e=$('computerVisionState');if(e)e.textContent=v}
-function setComputerVisionButton(mode){const b=$('computerVisionToggle');if(b){b.disabled=mode==='starting';b.textContent=mode==='starting'?'◉ CONECTANDO...':mode==='on'?'◉ DESLIGAR CÂMERA':'◉ LIGAR CÂMERA'}}
+function setComputerVisionButton(mode){const b=$('computerVisionToggle');if(b){b.disabled=mode==='starting';b.setAttribute('aria-pressed',mode==='on'?'true':'false');b.setAttribute('aria-label',mode==='on'?'Desligar câmera pelo holograma':mode==='starting'?'Conectando câmera':'Ligar câmera pelo holograma');const label=$('computerOrbCameraLabel');if(label)label.textContent=mode==='starting'?'CONECTANDO CÂMERA...':mode==='on'?'TOQUE PARA DESLIGAR A CÂMERA':'TOQUE PARA LIGAR A CÂMERA';b.classList.toggle('camera-active',mode==='on');b.classList.toggle('camera-starting',mode==='starting')}}
 function setComputerVisionAuto(v){computerVisionAuto=!!v;const b=$('computerVisionAuto');if(b)b.textContent=computerVisionAuto?'AUTO: ON':'AUTO: OFF';if(!computerVisionAuto){clearTimeout(computerVisionTimer);computerVisionTimer=null}}
 function waitForCamera(video){return new Promise((resolve,reject)=>{if(video.readyState>=1&&video.videoWidth)return resolve();let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);video.removeEventListener('loadedmetadata',ok);video.removeEventListener('error',bad);e?reject(e):resolve()};const ok=()=>finish(),bad=()=>finish(Error('O navegador não conseguiu exibir o vídeo.'));const timer=setTimeout(()=>finish(Error('A câmera não enviou imagem a tempo.')),9000);video.addEventListener('loadedmetadata',ok,{once:true});video.addEventListener('error',bad,{once:true})})}
 async function startComputerVision(){
