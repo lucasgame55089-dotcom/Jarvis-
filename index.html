@@ -906,7 +906,8 @@ function enterComputer(){
  $('computerStatus').textContent='INICIALIZANDO MODO VR';syncComputerMic();
  if($('computerVisionResults'))$('computerVisionResults').textContent='Aguardando ativação da câmera.';
  
- try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch{}try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{}
+ // No Android/Chrome, o bloqueio de orientação costuma exigir fullscreen primeiro.
+ try{const request=document.documentElement.requestFullscreen?.();if(request&&typeof request.then==='function'){request.then(()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch{}}).catch(()=>{})}else{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch{}}}catch{}
 }
 function toggleComputerVoice(){
  if(voiceListening){voiceListening=false;clearTimeout(voiceRestartTimer);try{recognition&&recognition.stop()}catch{};$('status').textContent='● SISTEMA ONLINE';syncComputerMic();return}
