@@ -604,7 +604,7 @@ function message(text,type='jarvis'){
 function renderComputerCard(title,body,imageUrl){
  const feed=$('computerFeed');if(!feed)return;
  const card=document.createElement('article');card.className='computer-story';
- if(imageUrl&&/^https?:\\/\\//i.test(imageUrl)){const img=document.createElement('img');img.src=imageUrl;img.alt='Imagem relacionada';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
+ if(imageUrl&&/^https?:\/\//i.test(imageUrl)){const img=document.createElement('img');img.src=imageUrl;img.alt='Imagem relacionada';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
  const content=document.createElement('div');content.className='computer-story-content';
  const tag=document.createElement('div');tag.className='computer-story-tag';tag.textContent='J.A.R.V.I.S. / LIVE DISPLAY';
  const h=document.createElement('h3');h.textContent=String(title||'INFORMAÇÃO').slice(0,100);
@@ -764,7 +764,7 @@ async function loadNews(speakIt=false){
    if(computerNews){
     const card=document.createElement('article');card.className='computer-news-card';
     const thumb=item.thumbnail||item.enclosure?.link||'';
-    if(thumb&&/^https?:\\/\\//i.test(thumb)){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
+    if(thumb&&/^https?:\/\//i.test(thumb)){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
     const info=document.createElement('div'),link=document.createElement('a'),meta=document.createElement('small');
     link.href=url;link.target='_blank';link.rel='noopener';link.textContent=title;meta.textContent='NOTÍCIA / BRASIL · '+(item.pubDate?new Date(item.pubDate).toLocaleDateString('pt-BR'):'AGORA');
     info.append(link,meta);card.appendChild(info);computerNews.appendChild(card);
