@@ -309,6 +309,13 @@ body.computer-mode .computer-feed{display:none!important}
 .computer-avatar{width:88%;height:88%;overflow:visible;filter:drop-shadow(0 0 9px rgba(69,202,255,.75));animation:avatarFloat 4s ease-in-out infinite}
 @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 body.jarvis-speaking .computer-avatar{filter:drop-shadow(0 0 16px rgba(100,224,255,.95))}
+
+/* Legendas legíveis sob cada miniatura do HUD */
+body.computer-mode .computer-news-card{height:clamp(82px,12vh,116px)!important;display:flex!important;flex-direction:column!important;background:rgba(3,14,28,.96)!important;text-decoration:none!important}
+body.computer-mode .computer-news-card img{flex:1 1 auto!important;width:100%!important;height:calc(100% - 27px)!important;min-height:0!important;object-fit:cover!important}
+body.computer-mode .computer-news-caption{display:block!important;position:relative!important;z-index:2!important;height:27px!important;min-height:27px!important;padding:5px 6px!important;overflow:hidden!important;color:#d8f2ff!important;background:linear-gradient(90deg,rgba(3,17,32,.98),rgba(8,37,60,.98))!important;font:600 9px/17px Arial,sans-serif!important;text-align:center!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+body.computer-mode .computer-news-card:after{bottom:27px!important}
+@media(max-height:420px){body.computer-mode .computer-news-card{height:clamp(70px,15vh,94px)!important}body.computer-mode .computer-news-caption{height:24px!important;min-height:24px!important;padding:3px 4px!important;font-size:8px!important}}
 </style>
 </head>
 <body>
@@ -879,6 +886,7 @@ async function loadNews(speakIt=false){
     const primary=thumb&&/^https?:\/\//i.test(thumb)?thumb:fallbackImages[i%fallbackImages.length];
     img.onerror=()=>{if(img.dataset.fallback!=='1'){img.dataset.fallback='1';img.src=fallbackImages[(i+1)%fallbackImages.length]}else{img.remove();card.classList.add('no-image')}};
     img.src=primary;card.appendChild(img);
+    const caption=document.createElement('span');caption.className='computer-news-caption';caption.textContent=title;caption.title=title;card.appendChild(caption);
     computerNews.appendChild(card);
    }
   });
