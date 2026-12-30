@@ -178,6 +178,12 @@ body.jarvis-speaking .hero{border-color:rgba(91,209,255,.38);box-shadow:0 18px 5
 <button class="btn primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
 <p class="sub">A chave fica no armazenamento deste navegador. Não publique uma chave em repositório público; para um app distribuído, use um servidor intermediário.</p>
 <button class="btn" onclick="toggleSpeech()">Ativar/desativar voz</button>
+<label class="sub" for="voiceChoice">Voz do dispositivo</label>
+<select id="voiceChoice" onchange="saveVoiceChoice()" style="width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#041322;color:#effaff;margin:7px 0 10px">
+<option value="">Detectar melhor voz em português</option>
+</select>
+<button class="btn" onclick="previewVoice()">TESTAR VOZ</button>
+<p class="sub">As opções dependem das vozes instaladas no Android. Algumas podem precisar ser baixadas nas configurações de texto para fala do aparelho.</p>
 </div>
 <div class="panel"><h2>PRIVACIDADE</h2><p class="sub">A localização só é consultada quando você pede o clima e autoriza o navegador. O JARVIS não controla funções protegidas do Android por esta página.</p></div>
 </section>
@@ -198,12 +204,30 @@ function setSpeaking(active){
  document.body.classList.toggle('jarvis-speaking',active);
  if($('status'))$('status').textContent=active?'● FALANDO':'● SISTEMA ONLINE';
 }
+function availableVoices(){
+ if(!('speechSynthesis'in window))return [];
+ return speechSynthesis.getVoices()||[];
+}
 function chooseJarvisVoice(){
- if(!('speechSynthesis'in window))return null;
- const voices=speechSynthesis.getVoices();
+ const voices=availableVoices();
+ const saved=localStorage.getItem('jarvis_voice');
+ if(saved){const exact=voices.find(v=>v.name===saved&&/^pt(-|_)?br/i.test(v.lang));if(exact)return exact}
  const pt=voices.filter(v=>/^pt(-|_)?br/i.test(v.lang)||/portugu[eê]s.*brasil/i.test(v.name));
- // Prefer a locally available Portuguese voice; the browser/device supplies the actual voice.
- return pt.find(v=>/google|microsoft|natural|premium/i.test(v.name))||pt[0]||null;
+ // Prioriza vozes locais de melhor qualidade quando o Android as disponibiliza.
+ return pt.find(v=>/natural|neural|premium/i.test(v.name))||pt.find(v=>/google|microsoft/i.test(v.name))||pt[0]||null;
+}
+function populateVoiceChoices(){
+ const select=$('voiceChoice');if(!select)return;
+ const voices=availableVoices().filter(v=>/^pt(-|_)?br/i.test(v.lang)||/portugu[eê]s.*brasil/i.test(v.name));
+ const selected=localStorage.getItem('jarvis_voice')||'';
+ select.innerHTML='<option value="">Detectar melhor voz em português</option>';
+ voices.forEach(v=>{const option=document.createElement('option');option.value=v.name;option.textContent=v.name+' ('+v.lang+')';select.appendChild(option)});
+ select.value=voices.some(v=>v.name===selected)?selected:'';
+}
+function saveVoiceChoice(){
+ const value=$('voiceChoice').value;
+ if(value)localStorage.setItem('jarvis_voice',value);else localStorage.removeItem('jarvis_voice');
+ reply(value?'Voz selecionada.':'Seleção automática de voz ativada.');
 }
 function say(text){
  if(!speechOn||!('speechSynthesis'in window))return;
@@ -211,8 +235,8 @@ function say(text){
  setSpeaking(false);
  const u=new SpeechSynthesisUtterance(text);
  u.lang='pt-BR';
- u.rate=.91;
- u.pitch=.78;
+ u.rate=.88;
+ u.pitch=.94;
  u.volume=1;
  const voice=chooseJarvisVoice();if(voice)u.voice=voice;
  u.onstart=()=>setSpeaking(true);
@@ -220,6 +244,7 @@ function say(text){
  u.onerror=()=>setSpeaking(false);
  speechSynthesis.speak(u);
 }
+function previewVoice(){say('Olá. Sistemas online. Estou pronto para ajudar.');}
 function message(text,type='jarvis'){
  const d=document.createElement('div');d.className='msg '+type;
  d.textContent=(type==='user'?'VOCÊ: ':'JARVIS: ')+text;
@@ -397,6 +422,11 @@ function initHologram(){
 }
 
 initHologram();
+if('speechSynthesis'in window){
+ populateVoiceChoices();
+ speechSynthesis.onvoiceschanged=populateVoiceChoices;
+ setTimeout(populateVoiceChoices,700);
+}
 setInterval(updateClock,1000);updateClock();
 $('network').textContent=navigator.onLine?'Conectado':'Sem conexão';
 window.addEventListener('online',()=>$('network').textContent='Conectado');
