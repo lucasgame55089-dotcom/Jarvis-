@@ -100,6 +100,14 @@ input{min-height:45px;border-radius:11px;background:rgba(2,12,23,.88);border-col
 .hero .mic{margin-top:8px}
 @media(max-width:390px){.hologram-wrap{height:235px}}
 
+
+/* Reação do holograma à fala */
+#holo{transition:filter .25s ease}
+body.jarvis-speaking #holo{filter:drop-shadow(0 0 15px rgba(68,190,255,.75)) drop-shadow(0 0 28px rgba(26,126,255,.35))}
+body.jarvis-speaking .holo-label{color:#b8ecff;text-shadow:0 0 12px #35baff}
+body.jarvis-speaking .holo-label span{color:#b7f6ff;text-shadow:0 0 15px #72eaff}
+body.jarvis-speaking .hero{border-color:rgba(91,209,255,.38);box-shadow:0 18px 55px rgba(0,0,0,.38),0 0 28px rgba(25,137,210,.12)}
+
 </style>
 </head>
 <body>
@@ -184,10 +192,33 @@ function showPage(page,button){
  ['home','apps','tools','settings'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
 }
+let jarvisSpeaking=false;
+function setSpeaking(active){
+ jarvisSpeaking=active;
+ document.body.classList.toggle('jarvis-speaking',active);
+ if($('status'))$('status').textContent=active?'● FALANDO':'● SISTEMA ONLINE';
+}
+function chooseJarvisVoice(){
+ if(!('speechSynthesis'in window))return null;
+ const voices=speechSynthesis.getVoices();
+ const pt=voices.filter(v=>/^pt(-|_)?br/i.test(v.lang)||/portugu[eê]s.*brasil/i.test(v.name));
+ // Prefer a locally available Portuguese voice; the browser/device supplies the actual voice.
+ return pt.find(v=>/google|microsoft|natural|premium/i.test(v.name))||pt[0]||null;
+}
 function say(text){
  if(!speechOn||!('speechSynthesis'in window))return;
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=1.05;speechSynthesis.speak(u);
+ setSpeaking(false);
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='pt-BR';
+ u.rate=.91;
+ u.pitch=.78;
+ u.volume=1;
+ const voice=chooseJarvisVoice();if(voice)u.voice=voice;
+ u.onstart=()=>setSpeaking(true);
+ u.onend=()=>setSpeaking(false);
+ u.onerror=()=>setSpeaking(false);
+ speechSynthesis.speak(u);
 }
 function message(text,type='jarvis'){
  const d=document.createElement('div');d.className='msg '+type;
@@ -333,17 +364,18 @@ function initHologram(){
  function draw(){
   ctx.clearRect(0,0,w,h);
   const cx=w/2,cy=h/2-2,scale=Math.min(w*.36,h*.39);
-  angle+=.0038;
+  angle+=jarvisSpeaking?.012:.0038;
   const projected=[];
+  const voicePulse=jarvisSpeaking?(1+.035*Math.sin(Date.now()*.012)):1;
   for(const p of points){
    const x=p.x*Math.cos(angle)-p.z*Math.sin(angle);
    const z=p.x*Math.sin(angle)+p.z*Math.cos(angle);
    const taper=1-Math.max(0,p.y+.15)*.13;
-   const px=cx+x*scale*taper;
-   const py=cy+p.y*scale*.88;
+   const px=cx+x*scale*taper*voicePulse;
+   const py=cy+p.y*scale*.88*voicePulse;
    const depth=(z+1)/2;
-   const twinkle=.55+.45*Math.sin(angle*3+p.phase);
-   projected.push({x:px,y:py,z,alpha:(.23+depth*.65)*twinkle,r:.55+depth*.8});
+   const twinkle=jarvisSpeaking?(.62+.38*Math.sin(Date.now()*.018+p.phase)):(.55+.45*Math.sin(angle*3+p.phase));
+   projected.push({x:px,y:py,z,alpha:(.23+depth*.65)*twinkle,r:(jarvisSpeaking?1.05:.55)+depth*(jarvisSpeaking?1.25:.8)});
   }
   projected.sort((a,b)=>a.z-b.z);
   ctx.globalCompositeOperation='lighter';
