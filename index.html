@@ -521,6 +521,14 @@ body.computer-mode .computer-actions{gap:5px!important}
 @media(prefers-reduced-motion:reduce){body.computer-mode .computer-orb,body.computer-mode .computer-orb:before,body.computer-mode .computer-orb:after,body.computer-mode .jarvis-core-ring,body.computer-mode .computer-orb-inner{animation:none!important}}
 
 </style>
+
+<style id="vision-search-button-fix">
+.helmet-camera{position:relative}
+.vision-search-btn{display:none;position:absolute;z-index:8;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);min-height:42px;padding:10px 16px;background:rgba(0,190,235,.94);color:#00131d;border:1px solid rgba(120,235,255,.9);box-shadow:0 0 18px rgba(0,205,255,.45);font-weight:800;letter-spacing:.04em;white-space:normal}
+.helmet-camera.live .vision-search-btn{display:flex;align-items:center;justify-content:center}
+.vision-search-btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.vision-search-btn{font-size:11px;min-height:38px;bottom:8px;padding:8px 12px}}
+</style>
 </head>
 <body>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA ONLINE</div></header>
@@ -579,6 +587,7 @@ body.computer-mode .computer-actions{gap:5px!important}
     <video id="computerVisionVideo" autoplay playsinline muted></video>
     <div class="helmet-camera-overlay"><span id="computerVisionState">OPTICAL SENSOR / STANDBY</span><span class="helmet-scanline"></span><span class="helmet-camera-corners">＋</span></div>
     <div class="helmet-camera-placeholder" id="computerVisionPlaceholder">VISUAL SENSOR OFFLINE<br><small>ATIVE A CÂMERA PARA INICIAR A VISÃO J.A.R.V.I.S.</small></div>
+    <button class="btn primary vision-search-btn" id="computerVisionAnalyze" type="button" onclick="analyzeComputerVision()" disabled>⌕ PESQUISAR O QUE ESTOU VENDO</button>
    </div><button class="computer-orb" id="computerVisionToggle" type="button" onclick="toggleComputerVision()" aria-label="Ligar câmera pelo holograma" aria-pressed="false">
     <span class="computer-orb-inner" aria-hidden="true">
      <span class="jarvis-core-halo"></span><span class="jarvis-core-ring ring-one"></span><span class="jarvis-core-ring ring-two"></span><span class="jarvis-core-ring ring-three"></span>
@@ -590,7 +599,7 @@ body.computer-mode .computer-actions{gap:5px!important}
   <div class="computer-side"><div class="panel computer-panel helmet-analysis-panel"><div class="computer-panel-title"><span>OBJECT RECOGNITION</span><span id="computerVisionCount">0 DETECTADOS</span></div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando análise da câmera.</div></div>
   <div class="panel computer-panel"><div class="computer-panel-title"><span>VISUAL INTELLIGENCE FEED</span><span>● LIVE</span></div><div id="computerNews" class="computer-news"><div class="computer-empty">Carregando imagens de notícias...</div></div></div><div class="panel computer-panel computer-system"><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div></div>
  </div>
- <div class="computer-bottom"><div class="computer-actions"><button class="btn" id="computerVisionAnalyze" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR AGORA</button><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
+ <div class="computer-bottom"><div class="computer-actions"><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
 </section>
 
 <section id="apps" class="hidden">
