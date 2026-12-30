@@ -712,21 +712,20 @@ function openSettings(){showPage('settings',document.querySelector('nav button[d
 function goBack(){const pages=['home','apps','tools','vision','holo3d','settings'];const current=pages.find(p=>!$(p).classList.contains('hidden'));if(current&&current!=='home'){goHome();return}goHome()}
 function setPageVoice(page){showPage(page,document.querySelector('nav button[data-page="settings"]'));reply('Abrindo '+({home:'central',apps:'aplicativos',tools:'ferramentas',vision:'visão global',holo3d:'holograma 3D',settings:'ajustes'}[page]||page)+'.')}
 function safeMath(raw){
- let x=String(raw||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ let x=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  x=x.replace(/quanto e|qual e|calcule|calcular|resultado de|resolva|por favor|jarvis|a conta|conta/g,' ');
- x=x.replace(/multiplicado por|vezes|multiplied by/g,'*').replace(/dividido por|dividido/g,'/').replace(/mais/g,'+').replace(/menos/g,'-').replace(/elevado a/g,'^');
- x=x.replace(/(\\d)\\s*[x×]\\s*(?=\\d)/g,'$1*').replace(/,/g,'.');
- x=x.replace(/[^0-9+*/().%\\-\\s]/g,' ').replace(/\\s+/g,' ').trim();
+ x=x.replace(/multiplicado por|vezes|multiplied by/g,'*').replace(/dividido por|dividido/g,'/').replace(/mais/g,'+').replace(/menos/g,'-');
+ x=x.replace(/(\d)\s*[x×]\s*(?=\d)/g,'$1*').replace(/,/g,'.');
+ x=x.replace(/[^0-9+*/().%\-\s]/g,' ').replace(/\s+/g,' ').trim();
  if(!x)return null;
  try{
-  const tokens=x.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g)||[];
-  if(!tokens.length||tokens.join('').length!==x.replace(/\\s/g,'').length)return null;
+  const tokens=x.match(/\d+(?:\.\d+)?|[()+*/%\-]/g)||[];
+  if(!tokens.length||tokens.join('').length!==x.replace(/\s/g,'').length)return null;
   let i=0;
   function factor(){
    const token=tokens[i++];
    if(token==='('){const value=expression();if(tokens[i++]!==')')throw Error('parenthesis');return value}
    if(token==='-')return-factor();
-   if(token==='+')return factor();
    const value=Number(token);if(!Number.isFinite(value))throw Error('number');return value;
   }
   function term(){
