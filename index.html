@@ -280,15 +280,9 @@ let gamer=false,speechOn=true,watchStart=0,watchInterval=null,timerId=null,recog
 function searchPublicCams(){
  const q=$('visionQuery').value.trim();
  if(!q){$('visionStatus').textContent='Digite uma cidade, país ou ponto turístico para pesquisar.';return}
- const query=encodeURIComponent(q+' webcam pública ao vivo');
- const targets=[
-  'https://www.google.com/search?q='+encodeURIComponent('site:openwebcamdb.com '+q+' live webcam'),
-  'https://www.google.com/search?q='+encodeURIComponent('site:skylinewebcams.com '+q+' webcam live'),
-  'https://www.google.com/search?q='+encodeURIComponent('site:earthcam.com '+q+' live webcam'),
-  'https://www.google.com/search?q='+encodeURIComponent('site:overlookcams.com '+q+' live webcam')
- ];
- $('visionStatus').textContent='Abrindo busca mundial por "'+q+'". Escolha uma transmissão publicada pelo responsável da câmera.';
- targets.forEach(url=>window.open(url,'_blank','noopener'));
+ const searchUrl='https://www.google.com/search?q='+encodeURIComponent(q+' webcam pública ao vivo');
+ $('visionStatus').textContent='Abrindo busca mundial por "'+q+'". Você também pode explorar os diretórios públicos listados abaixo.';
+ window.open(searchUrl,'_blank','noopener');
 }
 function quickVision(place){$('visionQuery').value=place;searchPublicCams()}
 function openVisionSource(source){
