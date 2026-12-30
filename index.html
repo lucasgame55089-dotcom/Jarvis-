@@ -566,7 +566,13 @@ body.computer-mode .computer-actions{gap:5px!important}
 @media(prefers-reduced-motion:reduce){.vr-holo-core,.vr-holo-orbit{animation:none}}
 </style><style id="multi-agent-system">
 #agents{max-width:1050px;margin:0 auto}.agents-hero{text-align:center}.agents-hero textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#041322;color:#effaff;resize:vertical;font:inherit}.agents-hero .btn{width:100%}.agents-hero .agent-send-button{min-height:50px;margin-top:4px;font-weight:800;letter-spacing:.08em;font-size:14px;box-shadow:0 0 18px rgba(0,205,255,.22)}.agents-hero .agent-send-button:disabled{opacity:.65;cursor:wait}.agent-network-core{width:170px;height:170px;margin:20px auto;position:relative;border:1px solid rgba(0,210,255,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#8beaff;font-size:9px;letter-spacing:.14em}.agent-core-ring{position:absolute;inset:10px;border:2px dashed rgba(0,210,255,.6);border-radius:50%;animation:agentSpin 18s linear infinite}.agent-core-center{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1c9dbb,#05243c 68%);box-shadow:0 0 28px #00bce888;color:white;font-size:34px;font-weight:800}.agent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.agent-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(4,20,35,.85);min-width:0}.agent-icon{width:42px;height:42px;flex:none;border:1px solid #1aa6c8;border-radius:50%;display:grid;place-items:center;color:#6de8ff;font-size:23px}.agent-card b,.agent-card small,.agent-state{display:block}.agent-card b{letter-spacing:.12em;color:#b9f5ff}.agent-card small{font-size:9px;color:var(--muted);margin:3px 0}.agent-state{font-size:9px;color:#83aab8}.agent-card.busy{border-color:#00d9ff;box-shadow:0 0 15px #00cfff22}.agent-card.busy .agent-state{color:#58e8ff}.agent-card.done .agent-state{color:#79e6a6}.agent-progress{font-size:10px;letter-spacing:.12em;color:#73dff5;margin-top:13px}.agent-report{white-space:pre-wrap;line-height:1.55;color:var(--text);overflow-wrap:anywhere}.agent-report h4{color:#8deaff}@keyframes agentSpin{to{transform:rotate(360deg)}}@media(max-width:520px){.agent-grid{grid-template-columns:1fr}.agent-network-core{width:145px;height:145px}}
-</style></head>
+</style><style id="agent-audit-style">
+.agent-audit-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px;border:1px solid rgba(92,211,255,.2);border-radius:12px;background:rgba(4,22,39,.72)}
+.agent-audit-bar>div{display:grid;gap:5px}.agent-audit-bar b{font:800 10px monospace;letter-spacing:1px;color:#a8edff}.agent-audit-bar small{font-size:10px;color:#91adbf}
+#jarvisAuditReport{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font:11px/1.6 monospace;color:#b8d9e9}
+@media(max-width:480px){.agent-audit-bar{align-items:stretch;flex-direction:column}.agent-audit-bar .btn{width:100%}}
+</style>
+</head>
 <body>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA ONLINE</div></header>
 <main>
@@ -762,6 +768,8 @@ body.computer-mode .computer-actions{gap:5px!important}
   <textarea id="agentTask" rows="3" placeholder="Ex.: explique como funciona energia solar e organize um plano de estudo."></textarea>
   <button class="btn primary agent-send-button" id="agentRunButton" type="button" onclick="runAgentTeam()" aria-label="Enviar mensagem e distribuir tarefa para os agentes">➤ ENVIAR MENSAGEM</button>
   <div class="agent-progress" id="agentProgress">SISTEMA EM ESPERA · AGUARDANDO TAREFA</div>
+  <div class="agent-audit-bar"><div><b>DIAGNÓSTICO DO SISTEMA</b><small id="jarvisAuditStatus">Verificação ainda não executada.</small></div><button class="btn" id="jarvisAuditButton" type="button" onclick="runJarvisDiagnostics()">VERIFICAR SISTEMA</button></div>
+  <pre id="jarvisAuditReport" class="agent-report" aria-live="polite">Aguardando diagnóstico local.</pre>
  </div>
  <div class="agent-grid">
   <article class="agent-card" id="agentCardAtlas"><div class="agent-icon">⌕</div><div><b>ATLAS</b><small>PESQUISA E CONTEXTO</small><span class="agent-state">EM ESPERA</span></div></article>
@@ -1519,7 +1527,7 @@ function setComputerVisionState(v){const e=$('computerVisionState');if(e)e.textC
 function setComputerVisionButton(mode){const b=$('computerVisionToggle');if(b){b.disabled=mode==='starting';b.setAttribute('aria-pressed',mode==='on'?'true':'false');b.setAttribute('aria-label',mode==='on'?'Desligar câmera pelo holograma':mode==='starting'?'Conectando câmera':'Ligar câmera pelo holograma');const label=$('computerOrbCameraLabel');if(label)label.textContent=mode==='starting'?'CONECTANDO CÂMERA...':mode==='on'?'TOQUE PARA DESLIGAR A CÂMERA':'TOQUE PARA LIGAR A CÂMERA';b.classList.toggle('camera-active',mode==='on');b.classList.toggle('camera-starting',mode==='starting')}}
 function setComputerVisionAuto(v){computerVisionAuto=!!v;const b=$('computerVisionAuto');if(b)b.textContent=computerVisionAuto?'AUTO: ON':'AUTO: OFF';if(!computerVisionAuto){clearTimeout(computerVisionTimer);computerVisionTimer=null}}
 function waitForCamera(video){return new Promise((resolve,reject)=>{if(video.readyState>=1&&video.videoWidth)return resolve();let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);video.removeEventListener('loadedmetadata',ok);video.removeEventListener('error',bad);e?reject(e):resolve()};const ok=()=>finish(),bad=()=>finish(Error('O navegador não conseguiu exibir o vídeo.'));const timer=setTimeout(()=>finish(Error('A câmera não enviou imagem a tempo.')),9000);video.addEventListener('loadedmetadata',ok,{once:true});video.addEventListener('error',bad,{once:true})})}
-let vrHandLandmarker=null,vrHandFrame=0,vrLastVideoTime=-1;
+let vrHandLandmarker=null,vrHandFrame=0,vrLastVideoTime=-1,vrLastDetectAt=0;
 async function startVRHandTracking(video,token){
  try{const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');if(token!==computerVisionGeneration||!computerVisionStream)return;
  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');if(token!==computerVisionGeneration||!computerVisionStream)return;
@@ -1530,7 +1538,7 @@ async function startVRHandTracking(video,token){
 }
 function processVRHands(video,token){
  if(token!==computerVisionGeneration||!computerVisionStream||!vrHandLandmarker)return;const canvas=$('vrHandCanvas'),ctx=canvas?.getContext('2d');
- if(ctx&&video.readyState>=2&&video.currentTime!==vrLastVideoTime){vrLastVideoTime=video.currentTime;const w=video.videoWidth||640,h=video.videoHeight||480;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);
+ if(ctx&&video.readyState>=2&&video.currentTime!==vrLastVideoTime&&performance.now()-vrLastDetectAt>=80){vrLastVideoTime=video.currentTime;vrLastDetectAt=performance.now();const w=video.videoWidth||640,h=video.videoHeight||480;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);
  try{const hands=vrHandLandmarker.detectForVideo(video,performance.now()).landmarks||[];$('vrHandCount').textContent=hands.length+' '+(hands.length===1?'MÃO':'MÃOS');
  hands.forEach(hand=>{ctx.strokeStyle='#63e6ff';ctx.fillStyle='#d9fbff';ctx.lineWidth=Math.max(2,w/320);for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){ctx.beginPath();chain.forEach((id,i)=>{const p=hand[id];i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h)});ctx.stroke()}hand.forEach(p=>{ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(2,w/150),0,Math.PI*2);ctx.fill()})});
  $('vrGestureInfo').textContent=hands.length===2?'Duas mãos detectadas. Rastreamento espacial funcionando.':hands.length===1?'Uma mão detectada. Os pontos acompanham seus movimentos.':'Aponte uma ou as duas mãos para a câmera.';
@@ -1540,7 +1548,7 @@ function processVRHands(video,token){
 async function startComputerVision(){
  if(computerVisionStream||computerVisionStarting)return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige HTTPS e suporte do navegador. Abra pelo GitHub Pages.');return}
- computerVisionStarting=true;const token=++computerVisionGeneration,video=$('computerVisionVideo'),panel=$('helmetCameraPanel'),placeholder=$('computerVisionPlaceholder');setComputerVisionButton('starting');setComputerVisionState('REQUESTING CAMERA ACCESS');if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';let stream=null;
+ computerVisionStarting=true;const token=++computerVisionGeneration,video=$('computerVisionVideo'),panel=$('helmetCameraPanel'),placeholder=$('computerVisionPlaceholder');setComputerVisionButton('starting');if($('computerStatus'))$('computerStatus').textContent='SOLICITANDO PERMISSÃO DA CÂMERA';setComputerVisionState('REQUESTING CAMERA ACCESS');if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';let stream=null;
  try{
   // Libera qualquer câmera usada pelo holograma 3D antes de pedir o sensor VR.
   if(typeof stopHoloCamera==='function')stopHoloCamera();
@@ -1569,7 +1577,7 @@ async function startComputerVision(){
   if($('computerStatus'))$('computerStatus').textContent='CÂMERA ONLINE · VISÃO ATIVA';reply('Câmera ativada. Rastreamento de mãos iniciado. Você pode pesquisar o que aparece no visor.');
  }catch(err){
   if(stream)stream.getTracks().forEach(t=>t.stop());if(token!==computerVisionGeneration)return;computerVisionStream=null;if(video){video.pause();video.srcObject=null}panel?.classList.remove('live');if(placeholder)placeholder.textContent='VISUAL SENSOR OFFLINE';setComputerVisionState('CAMERA ACCESS ERROR');
-  const why=err?.name==='NotAllowedError'?'permissão negada. No Android, abra as permissões do Chrome e permita a câmera para este site.':err?.name==='NotFoundError'?'nenhuma câmera foi encontrada no aparelho.':err?.name==='NotReadableError'?'a câmera continua ocupada. Feche outros apps que usam a câmera e tente novamente.':err?.name==='OverconstrainedError'?'o aparelho não aceitou as configurações da câmera. Tente novamente.':err?.name==='SecurityError'?'acesso bloqueado. Abra o endereço oficial do GitHub Pages em HTTPS.':String(err?.message||err).slice(0,160);const msg='ERRO DE ACESSO À CÂMERA: '+why;if($('computerVisionResults'))$('computerVisionResults').textContent=msg;reply(msg);
+  const why=err?.name==='NotAllowedError'?'permissão negada. No Android, abra as permissões do Chrome e permita a câmera para este site.':err?.name==='NotFoundError'?'nenhuma câmera foi encontrada no aparelho.':err?.name==='NotReadableError'?'a câmera continua ocupada. Feche outros apps que usam a câmera e tente novamente.':err?.name==='OverconstrainedError'?'o aparelho não aceitou as configurações da câmera. Tente novamente.':err?.name==='SecurityError'?'acesso bloqueado. Abra o endereço oficial do GitHub Pages em HTTPS.':String(err?.message||err).slice(0,160);const msg='ERRO DE ACESSO À CÂMERA ('+(err?.name||'Erro')+'): '+why;if($('computerVisionResults'))$('computerVisionResults').textContent=msg;if($('computerStatus'))$('computerStatus').textContent='CÂMERA OFFLINE · '+(err?.name||'ERRO');if($('vrGestureInfo'))$('vrGestureInfo').textContent='Falha ao iniciar câmera. Confira a mensagem de erro acima e as permissões do Chrome.';reply(msg);
  }finally{if(token===computerVisionGeneration){computerVisionStarting=false;if(!computerVisionStream)setComputerVisionButton('off')}}
 }
 function toggleComputerVision(){if(computerVisionStream||computerVisionStarting){stopComputerVision();reply('Câmera desligada.')}else startComputerVision()}
@@ -1603,6 +1611,30 @@ async function analyzeComputerVision(){
  finally{clearTimeout(timeout);if(computerVisionRequest===ctrl)computerVisionRequest=null;if(token===computerVisionGeneration){computerVisionAnalyzing=false;if(button)button.disabled=!computerVisionStream}}
 }
 
+function runJarvisDiagnostics(silent=false){
+ const required=['computer','computerVisionVideo','vrHandCanvas','computerVisionToggle','computerVisionAnalyze','computerVisionResults','vrGestureInfo','agents','agentTask','agentRunButton','agentReport'];
+ const missing=required.filter(id=>!$(id));
+ const ids=[...document.querySelectorAll('[id]')].map(e=>e.id),duplicates=[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];
+ const funcs=['enterComputer','startComputerVision','stopComputerVision','toggleComputerVision','analyzeComputerVision','startVRHandTracking','processVRHands','runAgentTeam'];
+ const missingFuncs=funcs.filter(name=>typeof window[name]!=='function');
+ const issues=[];
+ if(missing.length)issues.push('Elementos ausentes: '+missing.join(', '));
+ if(duplicates.length)issues.push('IDs duplicados: '+duplicates.join(', '));
+ if(missingFuncs.length)issues.push('Funções ausentes: '+missingFuncs.join(', '));
+ if(!window.isSecureContext)issues.push('Contexto sem HTTPS: câmera pode ser bloqueada.');
+ if(!navigator.mediaDevices?.getUserMedia)issues.push('Navegador sem suporte a getUserMedia.');
+ if(!navigator.onLine)issues.push('Sem conexão: modelos externos e análise por IA indisponíveis.');
+ if(!localStorage.getItem('jarvis_key'))issues.push('Chave Gemini não configurada: visão por IA e agentes ficam indisponíveis.');
+ // Reparos seguros de estado da interface; não altera arquivos-fonte nem permissões do aparelho.
+ const video=$('computerVisionVideo');if(video){video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');}
+ const analyze=$('computerVisionAnalyze');if(analyze)analyze.disabled=!!!computerVisionStream||computerVisionAnalyzing;
+ const cam=$('computerVisionToggle');if(cam){cam.setAttribute('aria-pressed',computerVisionStream?'true':'false');cam.disabled=!!computerVisionStarting;}
+ const status=issues.length?'ATENÇÃO · '+issues.length+' PONTO(S)':'SISTEMA ÍNTEGRO · VERIFICAÇÕES LOCAIS OK';
+ const report=[status,'',...(issues.length?issues.map((x,i)=>(i+1)+'. '+x):['Estrutura VR: OK','Controles de câmera: OK','Funções principais: OK','IDs da interface: OK']),'', 'Câmera: '+(computerVisionStream?'ATIVA':'DESLIGADA'), 'Rastreamento: '+(vrHandLandmarker?'ATIVO':'INATIVO'), 'HTTPS: '+(window.isSecureContext?'SIM':'NÃO'), 'Conexão: '+(navigator.onLine?'ONLINE':'OFFLINE'), 'Chave Gemini: '+(localStorage.getItem('jarvis_key')?'CONFIGURADA':'NÃO CONFIGURADA'), '', 'Reparos automáticos: apenas estado e acessibilidade da interface. Correções de código-fonte exigem uma nova atualização publicada.'].join('\n');
+ if(!silent){if($('jarvisAuditStatus'))$('jarvisAuditStatus').textContent=status;if($('jarvisAuditReport'))$('jarvisAuditReport').textContent=report;}
+ return report;
+}
+
 const JARVIS_AGENTS=[
  {id:'Atlas',card:'agentCardAtlas',role:'PESQUISA E CONTEXTO',task:'Analise a solicitação como pesquisador. Organize fatos conhecidos, conceitos relevantes, dúvidas e informações que precisariam de pesquisa externa. Não invente fatos atuais nem diga que navegou na internet.'},
  {id:'Vision',card:'agentCardVision',role:'ANÁLISE E OBSERVAÇÕES',task:'Analise o pedido por outro ângulo. Identifique elementos, requisitos, contexto, riscos e detalhes importantes. Se não houver imagem ou dados visuais, explique que sua análise é conceitual.'},
@@ -1617,6 +1649,7 @@ async function callAgentModel(key,model,system,prompt){
  return data.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim()||'Sem resposta gerada.';
 }
 async function runAgentTeam(){
+ const audit=runJarvisDiagnostics(true);
  const task=$('agentTask')?.value.trim(),key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-2.5-flash',button=$('agentRunButton'),report=$('agentReport'),progress=$('agentProgress');
  if(!task){reply('Escreva uma tarefa para distribuir à equipe de agentes.');return}
  if(!key){reply('Configure sua chave Gemini em Ajustes antes de iniciar os agentes.');return}
@@ -1625,7 +1658,7 @@ async function runAgentTeam(){
  JARVIS_AGENTS.forEach(a=>setAgentState(a,'TRABALHANDO'));
  try{
   const results=await Promise.all(JARVIS_AGENTS.map(async agent=>{
-   try{const answer=await callAgentModel(key,model,'Você é o agente '+agent.id+' do J.A.R.V.I.S. Sua especialidade é '+agent.role+'. '+agent.task+' Responda em português brasileiro, com clareza e sem inventar capacidades.',task);setAgentState(agent,'CONCLUÍDO');return {agent,answer}}
+   try{const answer=await callAgentModel(key,model,'Você é o agente '+agent.id+' do J.A.R.V.I.S. Sua especialidade é '+agent.role+'. '+agent.task+' Responda em português brasileiro, com clareza e sem inventar capacidades. Auditoria técnica local do app (não afirme que editou o código):\n'+audit,task+'\n\nAnalise também os resultados da auditoria técnica. Identifique defeitos reproduzíveis e proponha correções seguras. Não diga que corrigiu arquivos; você só pode recomendar correções.');setAgentState(agent,'CONCLUÍDO');return {agent,answer}}
    catch(e){setAgentState(agent,'FALHOU');return {agent,answer:'Não foi possível concluir: '+String(e.message||e).slice(0,180)}}
   }));
   progress.textContent='ANÁLISES RECEBIDAS · COORDENADOR REUNINDO RESULTADOS';
@@ -1633,11 +1666,12 @@ async function runAgentTeam(){
   let finalText='';
   try{finalText=await callAgentModel(key,model,'Você é o coordenador central J.A.R.V.I.S. Combine as análises dos especialistas em um relatório único, útil e coerente. Remova repetições, destaque divergências e limitações. Não invente pesquisas externas nem ações executadas. Escreva em português brasileiro.', 'TAREFA ORIGINAL:\n'+task+'\n\nANÁLISES DOS AGENTES:\n'+collected)}
   catch(e){finalText='O coordenador não conseguiu gerar a síntese automática. Seguem as análises individuais.\n\n'+collected+'\n\nDetalhe: '+String(e.message||e).slice(0,150)}
-  report.textContent='TAREFA: '+task+'\n\nRELATÓRIO DO J.A.R.V.I.S.\n'+finalText+'\n\n— ANÁLISES INDIVIDUAIS —\n'+collected;
+  report.textContent='TAREFA: '+task+'\n\nAUDITORIA TÉCNICA LOCAL\n'+audit+'\n\nRELATÓRIO DO J.A.R.V.I.S.\n'+finalText+'\n\n— ANÁLISES INDIVIDUAIS —\n'+collected;
   progress.textContent='MISSÃO CONCLUÍDA · '+results.filter(r=>!r.answer.startsWith('Não foi possível')).length+'/4 AGENTES FINALIZARAM';
  }catch(e){progress.textContent='FALHA NA MISSÃO';report.textContent='Não foi possível concluir a tarefa: '+String(e.message||e);JARVIS_AGENTS.forEach(a=>setAgentState(a,'ERRO'))}
  finally{button.disabled=false;button.textContent='▶ DISTRIBUIR NOVA TAREFA'}
 }
 </script>
+<script>window.addEventListener('load',()=>{try{runJarvisDiagnostics()}catch(e){const n=document.getElementById('jarvisAuditStatus');if(n)n.textContent='Falha ao executar diagnóstico: '+String(e.message||e)}});</script>
 </body>
 </html>
