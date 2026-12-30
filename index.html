@@ -215,6 +215,7 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 @keyframes computerPulse{50%{box-shadow:0 0 45px rgba(36,160,230,.4),inset 0 0 42px rgba(40,153,230,.3)}}
 @media(max-width:680px){.computer-grid{grid-template-columns:1fr}.computer-core{min-height:340px}.computer-side{grid-template-columns:1fr}.computer-bottom{align-items:flex-start;flex-direction:column}.computer-actions{justify-content:flex-start}.computer-top{align-items:flex-start}.computer-clock{padding-top:10px}}
 
+body.computer-mode main{width:min(1120px,100%);padding-left:18px;padding-right:18px}body.computer-mode nav{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -544,6 +545,7 @@ function updateComputerMetrics(){
  if($('computerBattery'))$('computerBattery').textContent=$('battery')?.textContent||'Indisponível';
 }
 function showPage(page,button){
+ document.body.classList.toggle('computer-mode',page==='computer');
  ['home','apps','tools','vision','holo3d','settings','computer'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
 }
@@ -553,6 +555,7 @@ function setSpeaking(active){
  document.body.classList.toggle('jarvis-speaking',active);
  if($('status')&&$('status').textContent!=='● OUVINDO'&&$('status').textContent!=='● PENSANDO...')$('status').textContent=active?'● FALANDO':'● SISTEMA ONLINE';
  if($('coreState'))$('coreState').textContent=active?'VOICE ACTIVE':'STANDBY';
+ if($('computerListening'))$('computerListening').textContent=active?'JARVIS SPEAKING':(voiceListening?'LISTENING':'STANDBY');
 }
 function availableVoices(){
  if(!('speechSynthesis'in window))return [];
@@ -677,7 +680,7 @@ function startVoice(){
   voiceListenAgain=listen;
   try{
    recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=true;
-   recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING'};
+   recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING';if($('computerListening'))$('computerListening').textContent='LISTENING';if($('computerStatus'))$('computerStatus').textContent='MICROFONE ATIVO · OUVINDO'};
    recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i];if(result&&result.isFinal){const spoken=(result[0]?.transcript||'').trim();if(spoken){$('coreState').textContent='PROCESSING';sendCommand(spoken)}}}};
    recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error==='network'){message('O serviço de reconhecimento perdeu a conexão. Verifique a internet e tente novamente.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento: '+e.error+'. Verifique a permissão do microfone e tente novamente.')};
    recognition.onend=()=>{if(voiceListening&&!voiceOutputActive){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else if(!voiceListening){$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
