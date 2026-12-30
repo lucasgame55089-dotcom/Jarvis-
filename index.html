@@ -316,6 +316,75 @@ body.computer-mode .computer-news-card img{flex:1 1 auto!important;width:100%!im
 body.computer-mode .computer-news-caption{display:block!important;position:relative!important;z-index:2!important;height:27px!important;min-height:27px!important;padding:5px 6px!important;overflow:hidden!important;color:#d8f2ff!important;background:linear-gradient(90deg,rgba(3,17,32,.98),rgba(8,37,60,.98))!important;font:600 9px/17px Arial,sans-serif!important;text-align:center!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 body.computer-mode .computer-news-card:after{bottom:27px!important}
 @media(max-height:420px){body.computer-mode .computer-news-card{height:clamp(70px,15vh,94px)!important}body.computer-mode .computer-news-caption{height:24px!important;min-height:24px!important;padding:3px 4px!important;font-size:8px!important}}
+
+/* HELMET HUD — cinematic, landscape-first interface */
+body.computer-mode{background:#01050b!important;color:#d9f5ff}
+body.computer-mode:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(15,115,165,.16),transparent 42%),linear-gradient(90deg,rgba(0,0,0,.48),transparent 18%,transparent 82%,rgba(0,0,0,.48)),repeating-linear-gradient(0deg,rgba(92,205,255,.025) 0 1px,transparent 1px 4px)}
+body.computer-mode main{padding:clamp(8px,1.6vw,20px)!important}
+body.computer-mode #computer{position:relative;isolation:isolate;gap:clamp(5px,1vh,12px);padding:clamp(5px,1vh,12px);background:radial-gradient(ellipse at center,rgba(8,44,67,.32),rgba(1,5,11,.92) 68%);border:1px solid rgba(67,190,235,.24);clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px))}
+body.computer-mode #computer:before{content:"";position:absolute;inset:5px;z-index:-1;pointer-events:none;border:1px solid rgba(88,199,238,.16);background:repeating-linear-gradient(90deg,transparent 0 9.9%,rgba(91,190,230,.035) 10% 10.08%),repeating-linear-gradient(0deg,transparent 0 24.8%,rgba(91,190,230,.035) 25% 25.1%)}
+body.computer-mode .computer-top{padding:3px 12px 8px;border-bottom:1px solid rgba(72,188,230,.28);position:relative}
+body.computer-mode .computer-top:after{content:"STARK / HELMET DISPLAY     •     HUD SYSTEMS ACTIVE";position:absolute;left:12px;bottom:-7px;padding:0 8px;background:#030b13;color:#5fb9d8;font:8px monospace;letter-spacing:2px}
+body.computer-mode .computer-top h1{font-size:clamp(14px,2vw,23px);letter-spacing:clamp(3px,.65vw,8px);text-shadow:0 0 18px rgba(62,195,255,.65)}
+body.computer-mode .computer-kicker,body.computer-mode .computer-core-head,body.computer-mode .computer-core-foot{color:#61c8e9}
+body.computer-mode .computer-grid{flex:1;min-height:0;grid-template-columns:minmax(130px,.72fr) minmax(0,2.2fr) minmax(190px,1fr);gap:clamp(7px,1.2vw,16px);align-items:stretch}
+body.computer-mode .helmet-rail{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:0}
+body.computer-mode .helmet-module{position:relative;padding:clamp(8px,1vw,14px);border-left:2px solid rgba(76,202,239,.62);background:linear-gradient(90deg,rgba(14,73,98,.22),rgba(2,12,21,.24));clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+body.computer-mode .helmet-label{display:block;font:8px monospace;letter-spacing:1.4px;color:#65c9e7;margin-bottom:7px}
+body.computer-mode .helmet-module strong{display:block;font:clamp(12px,1.3vw,18px) monospace;letter-spacing:1px;color:#e2faff;text-shadow:0 0 12px rgba(65,198,255,.55)}
+body.computer-mode .helmet-module small{display:block;margin-top:7px;font:7px monospace;letter-spacing:1px;color:#538ba4}
+body.computer-mode .helmet-line{display:block;height:1px;margin-top:9px;background:linear-gradient(90deg,#49d7f5,transparent)}
+body.computer-mode .helmet-bars{display:flex;gap:3px;margin-top:9px;height:20px;align-items:end}
+body.computer-mode .helmet-bars i{display:block;flex:1;height:var(--h,70%);background:linear-gradient(0deg,#12658a,#69e4ff);box-shadow:0 0 7px rgba(67,205,255,.45)}
+body.computer-mode .helmet-bars i:nth-child(2n){--h:42%}body.computer-mode .helmet-bars i:nth-child(3n){--h:88%}
+body.computer-mode .computer-core{position:relative;min-height:0;height:100%;padding:clamp(10px,1.5vw,20px);justify-content:space-between;border:1px solid rgba(71,192,235,.42)!important;border-radius:2px!important;background:radial-gradient(ellipse at 50% 48%,rgba(19,116,159,.24),transparent 52%),linear-gradient(145deg,rgba(5,25,39,.88),rgba(1,7,14,.96))!important;box-shadow:inset 0 0 45px rgba(19,126,170,.12),0 0 22px rgba(10,111,151,.12)}
+body.computer-mode .computer-core:before{content:"";position:absolute;inset:8px;border:1px solid rgba(84,205,239,.12);pointer-events:none}
+body.computer-mode .computer-core-head{font-size:8px;letter-spacing:2px}
+body.computer-mode .computer-orb{width:min( min(42vh,34vw), 330px);max-width:48%;margin:auto;border:1px solid rgba(111,227,255,.8);box-shadow:0 0 0 8px rgba(38,167,211,.045),0 0 0 18px rgba(38,167,211,.035),0 0 45px rgba(35,178,231,.3),inset 0 0 35px rgba(36,177,225,.25)}
+body.computer-mode .computer-orb:before{inset:-12%;border:1px dashed rgba(114,223,255,.55);box-shadow:0 0 16px rgba(49,180,230,.2)}
+body.computer-mode .computer-orb:after{inset:-24%;border:1px solid rgba(93,211,245,.25);border-top-color:transparent;border-bottom-color:transparent}
+body.computer-mode .computer-orb-inner{width:72%;background:radial-gradient(circle at 50% 40%,#b9f7ff 0,#328bb2 24%,#0a2941 65%,#03111f 100%);box-shadow:0 0 30px rgba(69,206,255,.7)}
+body.computer-mode .computer-avatar{width:100%;height:100%;filter:drop-shadow(0 0 9px rgba(105,222,255,.8))}
+body.computer-mode .computer-core-foot{font-size:8px;letter-spacing:3px}
+body.computer-mode .computer-response{min-height:42px;max-height:10vh;overflow:auto;text-align:center;font-size:clamp(10px,1vw,13px);border-top:1px solid rgba(87,198,231,.22)}
+body.computer-mode .computer-side{display:flex;flex-direction:column;min-height:0;gap:8px}
+body.computer-mode .computer-panel{padding:clamp(8px,1vw,13px)!important;background:linear-gradient(135deg,rgba(8,37,54,.72),rgba(1,9,17,.82))!important;border:1px solid rgba(76,191,224,.28)!important;border-radius:2px!important}
+body.computer-mode .computer-panel-title{font:8px monospace;letter-spacing:1px;color:#6ed5f0}
+body.computer-mode .computer-news{grid-template-columns:1fr;gap:5px;overflow:auto;min-height:0}
+body.computer-mode .computer-news-card{grid-template-columns:58px 1fr;min-height:54px;padding:4px;border-radius:2px;background:rgba(4,19,30,.8)}
+body.computer-mode .computer-news-card img{width:58px;height:45px;border-radius:0}
+body.computer-mode .computer-news-card a,body.computer-mode .computer-news-caption{font-size:9px}
+body.computer-mode .computer-system{margin-top:auto}
+body.computer-mode .computer-bottom{flex:0 0 auto;min-height:36px;padding-top:6px;border-top:1px solid rgba(76,191,224,.24)}
+body.computer-mode .computer-actions .btn{padding:7px 10px;font-size:8px;letter-spacing:1px;border-radius:2px}
+body.computer-mode .computer-feed{display:none}
+body.computer-mode .computer-actions .btn.primary{box-shadow:0 0 14px rgba(50,185,226,.2)}
+body.computer-mode .computer-grid,body.computer-mode .computer-core,body.computer-mode .computer-side{min-height:0}
+@media(max-width:680px){
+ body.computer-mode main{padding:5px!important}
+ body.computer-mode #computer{padding:4px;gap:4px}
+ body.computer-mode .computer-grid{grid-template-columns:92px minmax(0,1fr) 118px;gap:4px}
+ body.computer-mode .helmet-module{padding:5px 4px}
+ body.computer-mode .helmet-label{font-size:6px;letter-spacing:.5px}
+ body.computer-mode .helmet-module strong{font-size:9px}
+ body.computer-mode .helmet-module small{font-size:5px}
+ body.computer-mode .computer-orb{width:min(30vh,28vw);max-width:55%}
+ body.computer-mode .computer-news-card{grid-template-columns:38px 1fr;gap:4px}
+ body.computer-mode .computer-news-card img{width:38px;height:34px}
+ body.computer-mode .computer-news-card a,body.computer-mode .computer-news-caption{font-size:7px}
+ body.computer-mode .computer-top h1{font-size:14px}
+ body.computer-mode .computer-kicker{font-size:7px}
+ body.computer-mode .computer-clock{font-size:16px}
+ body.computer-mode .computer-actions .btn{padding:5px 6px;font-size:7px}
+}
+@media(max-height:430px){
+ body.computer-mode .computer-top{padding:0 8px 4px}
+ body.computer-mode .computer-grid{grid-template-columns:minmax(105px,.65fr) minmax(0,2.2fr) minmax(160px,1fr)}
+ body.computer-mode .computer-orb{width:min(34vh,27vw)}
+ body.computer-mode .computer-response{max-height:7vh;padding:5px}
+ body.computer-mode .helmet-module{padding:6px}
+ body.computer-mode .computer-bottom{min-height:28px}
+}
 </style>
 </head>
 <body>
@@ -364,6 +433,12 @@ body.computer-mode .computer-news-card:after{bottom:27px!important}
 <section id="computer" class="hidden">
  <div class="computer-top"><div><div class="computer-kicker">STARK INDUSTRIES / NEURAL INTERFACE</div><h1>J.A.R.V.I.S.</h1><div class="sub" id="computerStatus">SISTEMAS ONLINE · AGUARDANDO COMANDO</div></div><div class="computer-top-right"><div class="computer-clock" id="computerClock">--:--:--</div><div class="computer-kicker" id="computerListening">MICROFONE EM ESPERA</div></div></div>
  <div class="computer-grid">
+  <div class="helmet-rail helmet-left">
+   <div class="helmet-module"><span class="helmet-label">BIOMETRIC SCAN</span><strong>ONLINE</strong><i class="helmet-line"></i><small>IDENTITY / LOCAL SESSION</small></div>
+   <div class="helmet-module"><span class="helmet-label">SYSTEM LOAD</span><strong id="helmetLoad">STANDBY</strong><div class="helmet-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>PROCESSING CORE</small></div>
+   <div class="helmet-module"><span class="helmet-label">ENVIRONMENT</span><strong id="helmetNetwork">CONNECTED</strong><i class="helmet-line"></i><small>NETWORK TELEMETRY</small></div>
+   <div class="helmet-module helmet-coordinates"><span class="helmet-label">HUD / 01</span><strong>J.A.R.V.I.S.</strong><small>TACTICAL INTERFACE</small></div>
+  </div>
   <div class="computer-core panel"><div class="computer-core-head"><span>NEURAL NETWORK</span><span id="computerNetwork">ONLINE</span></div><div class="computer-orb"><div class="computer-orb-inner" aria-label="Avatar holográfico de inteligência artificial">
     <svg class="computer-avatar" viewBox="0 0 180 180" role="img" aria-label="Rosto holográfico">
      <defs><linearGradient id="avatarGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7fbff"/><stop offset=".48" stop-color="#62d9ff"/><stop offset="1" stop-color="#1675c9"/></linearGradient><filter id="avatarBlur"><feGaussianBlur stdDeviation="3"/></filter></defs>
