@@ -1,0 +1,80 @@
+name: JARVIS quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate HTML structure and inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import collections, tempfile, subprocess, sys
+
+          source = Path("index.html").read_text(encoding="utf-8")
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.ids = []
+                  self.scripts = []
+                  self.in_script = False
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if "id" in attrs:
+                      self.ids.append(attrs["id"])
+                  if tag == "script" and not attrs.get("src"):
+                      self.in_script = True
+                      self.current = []
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.in_script:
+                      self.scripts.append("".join(self.current))
+                      self.in_script = False
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+
+          audit = Audit()
+          audit.feed(source)
+          duplicates = [key for key, count in collections.Counter(audit.ids).items() if count > 1]
+          required = ["computer", "computerVisionVideo", "vrHandCanvas",
+                      "computerVisionToggle", "computerVisionAnalyze",
+                      "computerVisionResults", "vrGestureInfo", "agents",
+                      "agentTask", "agentRunButton", "agentReport",
+                      "jarvisAuditStatus", "jarvisAuditReport"]
+          missing = [key for key in required if key not in audit.ids]
+          if duplicates:
+              print("Duplicate HTML IDs:", ", ".join(duplicates))
+              sys.exit(1)
+          if missing:
+              print("Required interface elements missing:", ", ".join(missing))
+              sys.exit(1)
+          with tempfile.TemporaryDirectory() as tmp:
+              count = 0
+              for index, script in enumerate(audit.scripts):
+                  if not script.strip():
+                      continue
+                  path = Path(tmp) / f"inline-{index}.js"
+                  path.write_text(script, encoding="utf-8")
+                  result = subprocess.run(["node", "--check", str(path)], text=True)
+                  if result.returncode:
+                      sys.exit(result.returncode)
+                  count += 1
+          print(f"HTML audit passed; {len(audit.ids)} IDs checked; {count} inline scripts parsed.")
+          PY
