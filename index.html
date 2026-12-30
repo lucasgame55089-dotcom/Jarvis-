@@ -196,7 +196,7 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 <div class="core-wrap hologram-wrap"><canvas id="holo" aria-label="Holograma de partículas do JARVIS"></canvas><div class="holo-readout"><span>CORE / 01</span><span id="coreState">STANDBY</span></div><div class="holo-label">NEURAL CORE <span>●</span></div></div>
 <div class="eyebrow">SISTEMA DE INTELIGÊNCIA PESSOAL</div>
 <p id="greeting" class="sub">Todos os sistemas em espera. Aguardando comando.</p>
-<button class="btn primary mic" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
+<button class="btn primary mic" onclick="startVoice()">🎙 ATIVAR / PAUSAR MICROFONE</button>
 <div class="sub">Diga o que deseja fazer. O JARVIS aceita comandos falados em português.</div>
 </div>
 <div class="panel">
@@ -535,13 +535,7 @@ function toggleGame(){
  gamer=!gamer;$('gameStatus').textContent=gamer?'LIGADO':'DESLIGADO';
  reply(gamer?'Modo gamer ativado.':'Modo gamer desativado.');
 }
-function startTimer(){
- const raw=prompt('Quantos segundos?');if(raw===null)return;
- const n=Number(raw);if(!Number.isInteger(n)||n<1||n>86400){reply('Digite um número inteiro entre 1 e 86400.');return}
- if(timerId)clearTimeout(timerId);
- timerId=setTimeout(()=>{timerId=null;reply('Seu temporizador terminou.');},n*1000);
- reply('Temporizador iniciado.');
-}
+function startTimer(){askNext({type:'timer'},'Por quanto tempo? Diga, por exemplo, cinco minutos.')}
 function stopTimer(){if(!timerId){reply('Não há temporizador ativo.');return}clearTimeout(timerId);timerId=null;reply('Temporizador cancelado.')}
 function stopWatch(){
  if(watchInterval){clearInterval(watchInterval);watchInterval=null;reply('Cronômetro parado.');return}
@@ -580,20 +574,21 @@ function toggleSpeech(){
  speechOn=!speechOn;if(!speechOn&&'speechSynthesis'in window)speechSynthesis.cancel();
  if(speechOn)say('Voz ativada.');else message('Voz desativada.');
 }
-let voiceListening=false,voiceRestartTimer=null;
+let voiceListening=false,voiceRestartTimer=null,voiceListenAgain=null,voiceOutputActive=false;
 function startVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){reply('Reconhecimento de voz não está disponível neste navegador. Tente abrir o JARVIS no Chrome e conferir a permissão do microfone.');return}
  if(voiceListening){voiceListening=false;clearTimeout(voiceRestartTimer);try{recognition&&recognition.stop()}catch{};$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY';reply('Microfone em espera.');return}
  voiceListening=true;
  function listen(){
-  if(!voiceListening)return;
+  if(!voiceListening||voiceOutputActive)return;
+  voiceListenAgain=listen;
   try{
    recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=true;
    recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING'};
    recognition.onresult=e=>{const last=e.results[e.results.length-1];if(last&&last.isFinal){const spoken=last[0].transcript.trim();if(spoken)sendCommand(spoken)}};
    recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento. Vou tentar ouvir novamente.')};
-   recognition.onend=()=>{if(voiceListening){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else{$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
+   recognition.onend=()=>{if(voiceListening&&!voiceOutputActive){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else if(!voiceListening){$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
    recognition.start();
   }catch(err){voiceRestartTimer=setTimeout(listen,900)}
  }
@@ -809,7 +804,8 @@ function sendCommand(spokenText){
  if(has('ano atual')){reply('Estamos em '+new Date().getFullYear()+'.');return} // 93
  if(has('recarregar jarvis','atualizar sistema')){reply('Atualizando a interface.');setTimeout(()=>location.reload(),900);return} // 94
  if(has('voltar ao inicio','voltar para central')){setPageVoice('home');return} // 95
- if(has('calcular','quanto e')){const n=safeMath(cmd);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return} // 96
+ if(has('calcular','quanto e')){const n=safeMath(cmd);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return}
+ if(has('calculadora')){askNext({type:'math'},'Diga a conta que deseja calcular.');return} // 96
  if(has('abrir camera publica','ver cameras de rua')){setPageVoice('vision');reply('Use uma fonte de webcam pública e autorizada.');return} // 97
  if(has('status da bateria','nivel da bateria')){reply('Nível de bateria: '+$('battery').textContent+'.');return} // 98
  if(has('conexao atual','estou online')){reply(navigator.onLine?'A conexão está ativa.':'O dispositivo está sem conexão.');return} // 99
