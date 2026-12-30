@@ -537,6 +537,11 @@ body.computer-mode .computer-actions{gap:5px!important}
 .vr-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px 0}.vr-controls .btn{flex:1 1 150px;white-space:normal}.vr-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vr-info{min-width:0;margin:0;padding:13px}.vr-info h2{font-size:10px}.vr-count{font:700 20px monospace;color:#9fe8ff;margin:8px 0}.vr-info .helmet-analysis-results{font-size:12px;max-height:220px;overflow:auto}
 .vr-mode header,.vr-mode nav,.vr-mode .quick-nav{display:none}.vr-mode main{width:min(1100px,100%);padding:8px 12px 18px}.vr-mode #computer{display:block!important}
 @media(max-width:620px){.vr-info-grid{grid-template-columns:1fr}.vr-camera{height:54dvh;min-height:250px}.vr-header h1{letter-spacing:3px}.vr-mode main{padding:8px 9px 16px}}
+</style><style id="vr-camera-start-button">
+.vr-camera-start{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,340px);min-height:58px;border:1px solid #9cecff;background:rgba(0,157,210,.94);color:#00131d;font-weight:900;letter-spacing:.06em;box-shadow:0 0 26px rgba(0,200,255,.45);white-space:normal}
+.vr-camera.live .vr-camera-start{display:none}
+.vr-camera:not(.live) .vision-search-btn{display:none}
+.vr-camera.live .vision-search-btn{display:flex;align-items:center;justify-content:center}
 </style></head>
 <body>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA ONLINE</div></header>
@@ -587,9 +592,10 @@ body.computer-mode .computer-actions{gap:5px!important}
   <video id="computerVisionVideo" autoplay playsinline muted></video><canvas id="vrHandCanvas"></canvas><div class="vr-reticle"></div>
   <div class="vr-camera-top"><span id="computerVisionState">SENSOR ÓPTICO / OFFLINE</span><span id="vrHandCount">0 MÃOS</span></div>
   <div class="helmet-camera-placeholder" id="computerVisionPlaceholder">VISÃO J.A.R.V.I.S. DESATIVADA<br><small>ATIVE A CÂMERA PARA COMEÇAR</small></div>
+  <button class="btn primary vr-camera-start" id="computerVisionToggle" type="button" onclick="toggleComputerVision()">◉ ATIVAR CÂMERA E RASTREAMENTO</button>
   <button class="btn primary vision-search-btn" id="computerVisionAnalyze" type="button" onclick="analyzeComputerVision()" disabled>⌕ PESQUISAR O QUE ESTOU VENDO</button>
  </div></div>
- <div class="vr-controls"><button class="btn primary" id="computerVisionToggle" type="button" onclick="toggleComputerVision()">ATIVAR CÂMERA + RASTREAMENTO</button><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
+ <div class="vr-controls"><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
  <div class="vr-info-grid"><div class="panel vr-info"><h2>RASTREAMENTO DE MÃOS</h2><p id="vrGestureInfo" class="sub">Ative a câmera para detectar suas mãos e acompanhar os movimentos.</p></div><div class="panel vr-info"><h2>ANÁLISE VISUAL</h2><div id="computerVisionCount" class="vr-count">0 OBJETOS</div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando a câmera e uma pesquisa.</div></div></div>
 </section>
 
