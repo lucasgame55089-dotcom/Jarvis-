@@ -1244,7 +1244,7 @@ window.addEventListener('offline',()=>$('network').textContent='Sem conexão');
 if(navigator.getBattery){
  navigator.getBattery().then(b=>{const update=()=>$('battery').textContent=Math.round(b.level*100)+'%'+(b.charging?' • carregando':'');update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update)}).catch(()=>$('battery').textContent='Indisponível');
 }else{$('battery').textContent='Não suportado'}
-const savedModel=localStorage.getItem('jarvis_model');if(!savedModel)localStorage.setItem('jarvis_model','gemini-3.5-flash');$('model').value=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
+const savedModel=localStorage.getItem('jarvis_model');if(!savedModel)localStorage.setItem('jarvis_model','gemini-3.5-flash');$('aiFastModel').value=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';$('aiPowerModel').value=localStorage.getItem('jarvis_power_model')||'';$('aiMode').value=localStorage.getItem('jarvis_ai_mode')||'auto';
 </script>
 </body>
 </html>
