@@ -164,6 +164,18 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 .holo3d-caption span{color:#7ee6ff}
 #holo3dState{color:#9de5ff}
 #holo3d .grid .btn{min-height:48px}
+
+/* Operação por voz: apenas o microfone e os ajustes permanecem clicáveis. */
+nav button:not([data-page="settings"]){display:none!important}
+nav{justify-content:flex-end}
+.btn:not(.mic){display:none!important}
+#settings .btn.primary{display:inline-flex!important}
+#settings .btn:not(.primary),#settings select{display:none!important}
+#home .row,#home #command,#apps input,#vision input{display:none!important}
+.mic{display:inline-flex!important;align-items:center;justify-content:center}
+body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{animation:none!important;transition:none!important}
+body.high-contrast{filter:contrast(1.35) brightness(1.08)}
+
 </style>
 </head>
 <body>
@@ -185,11 +197,11 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <div class="eyebrow">SISTEMA DE INTELIGÊNCIA PESSOAL</div>
 <p id="greeting" class="sub">Todos os sistemas em espera. Aguardando comando.</p>
 <button class="btn primary mic" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
-<div class="sub">Toque para falar. O microfone depende do suporte e das permissões do navegador.</div>
+<div class="sub">Diga o que deseja fazer. O JARVIS aceita comandos falados em português.</div>
 </div>
 <div class="panel">
 <h2>CANAL DE COMUNICAÇÃO</h2>
-<div class="chat" id="chat"><div class="msg jarvis">JARVIS: Boa noite. Sistemas online. Como posso ajudar?</div></div>
+<div class="chat" id="chat"><div class="msg jarvis">JARVIS: Boa noite. Sistemas online. Diga "ajuda" para conhecer os comandos.</div></div>
 <div class="row" style="margin-top:9px"><input id="command" placeholder="Digite um comando..." onkeydown="if(event.key==='Enter')sendCommand()"><button class="btn primary" onclick="sendCommand()">ENVIAR</button></div>
 <button class="btn" onclick="clearChat()">LIMPAR CONVERSA</button>
 </div>
@@ -281,7 +293,7 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <label class="sub" for="apiKey">Chave da API Gemini</label><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave privada">
 <label class="sub" for="model">Modelo Gemini</label><input id="model" value="gemini-3.5-flash">
 <button class="btn primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
-<p class="sub">A chave fica no armazenamento deste navegador. Não publique uma chave em repositório público; para um app distribuído, use um servidor intermediário.</p>
+<p class="sub">A chave fica salva apenas neste navegador. Não compartilhe sua chave. As funções locais não precisam de chave de IA.</p>
 <button class="btn" onclick="toggleSpeech()">Ativar/desativar voz</button>
 <label class="sub" for="voiceChoice">Voz do dispositivo</label>
 <select id="voiceChoice" onchange="saveVoiceChoice()" style="width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#041322;color:#effaff;margin:7px 0 10px">
@@ -508,7 +520,7 @@ function message(text,type='jarvis'){
  try{const history=JSON.parse(localStorage.getItem('jarvis_history')||'[]');history.push({role:type==='user'?'user':'model',parts:[{text:String(text).slice(0,1200)}]});localStorage.setItem('jarvis_history',JSON.stringify(history.slice(-12)))}catch{}
  $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
 }
-function reply(text){message(text);say(text)}
+function reply(text){lastJarvisReply=String(text);message(text);say(text)}
 function clearChat(){$('chat').innerHTML='';localStorage.removeItem('jarvis_history')}
 function openApp(app){
  const urls={spotify:'https://open.spotify.com/',youtube:'https://youtube.com/',whatsapp:'https://wa.me/',instagram:'https://instagram.com/',google:'https://google.com/',maps:'https://maps.google.com/',discord:'https://discord.com/app',github:'https://github.com/'};
@@ -568,17 +580,26 @@ function toggleSpeech(){
  speechOn=!speechOn;if(!speechOn&&'speechSynthesis'in window)speechSynthesis.cancel();
  if(speechOn)say('Voz ativada.');else message('Voz desativada.');
 }
+let voiceListening=false,voiceRestartTimer=null;
 function startVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){reply('Reconhecimento de voz não disponível neste navegador.');return}
- if(recognition){try{recognition.abort()}catch{}}
- recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;
- $('status').textContent='● OUVINDO';
- recognition.onresult=e=>{$('command').value=e.results[0][0].transcript;sendCommand()};
- recognition.onerror=e=>{$('status').textContent='● SISTEMA ONLINE';message(e.error==='not-allowed'?'Permissão do microfone negada. Libere o acesso nas configurações do navegador.':'Não consegui ouvir. Tente novamente.')};
- recognition.onend=()=>{$('status').textContent='● SISTEMA ONLINE'};
- try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
+ if(!SR){reply('Reconhecimento de voz não está disponível neste navegador. Tente abrir o JARVIS no Chrome e conferir a permissão do microfone.');return}
+ if(voiceListening){voiceListening=false;clearTimeout(voiceRestartTimer);try{recognition&&recognition.stop()}catch{};$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY';reply('Microfone em espera.');return}
+ voiceListening=true;
+ function listen(){
+  if(!voiceListening)return;
+  try{
+   recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=true;
+   recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING'};
+   recognition.onresult=e=>{const last=e.results[e.results.length-1];if(last&&last.isFinal){const spoken=last[0].transcript.trim();if(spoken)sendCommand(spoken)}};
+   recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento. Vou tentar ouvir novamente.')};
+   recognition.onend=()=>{if(voiceListening){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else{$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
+   recognition.start();
+  }catch(err){voiceRestartTimer=setTimeout(listen,900)}
+ }
+ listen();reply('Estou ouvindo. Pode falar.');
 }
+
 async function askAI(promptText){
  const key=localStorage.getItem('jarvis_key'),model=(localStorage.getItem('jarvis_model')||'gemini-3.5-flash').trim();
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
@@ -672,29 +693,130 @@ function unitConvert(){const raw=prompt('Digite valor e unidade (ex.: 10 km, 25 
 async function currencyConvert(){try{const raw=prompt('Valor em reais para converter em dólares:');if(!raw)return;const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||v<0)throw Error();const r=await fetch('https://open.er-api.com/v6/latest/BRL');if(!r.ok)throw Error();const d=await r.json();setExtra('R$ '+v.toFixed(2)+' equivalem a aproximadamente US$ '+(v*d.rates.USD).toFixed(2)+'. Cotação consultada agora; pode variar.')}catch{reply('Não consegui consultar o câmbio agora.')}}
 function worldClock(){const city=prompt('Fuso horário IANA (ex.: America/New_York, Europe/London, Asia/Tokyo):');if(!city)return;try{setExtra('Horário em '+city+': '+new Date().toLocaleString('pt-BR',{timeZone:city}))}catch{reply('Fuso horário não reconhecido.')}}
 
-function sendCommand(){
- const cmd=$('command').value.trim();if(!cmd)return;$('command').value='';message(cmd,'user');const c=cmd.toLowerCase();
- if(/spotify|tocar música|abrir música/.test(c)){const q=cmd.replace(/spotify|tocar música|abrir música|por favor/ig,'').trim();if(q){$('music').value=q;playSpotify()}else{openApp('spotify');reply('Abrindo Spotify.')}return}
- const apps=['youtube','whatsapp','instagram','discord','github','google','maps'];
- for(const app of apps){if(c.includes('abrir '+app)){openApp(app);reply('Abrindo '+app+'.');return}}
- if(c.includes('notícia')||c.includes('manchete')){loadNews(true);return}
- if(c.includes('modo gamer')){toggleGame();return}
- if(c.includes('modo foco')){toggleFocus();return}
- if(c.includes('pomodoro')){startPomodoro();return}
- if(c.includes('curiosidade')){randomFact();return}
- if(c.includes('frase do dia')){dailyQuote();return}
- if(c.includes('horário mundial')){worldClock();return}
- if(c.includes('holograma')||c.includes('modelo 3d')||c.includes('tesla')||c.includes('peças do carro')){showPage('holo3d',document.querySelector('nav button[data-page=holo3d]'));reply('Abrindo o explorador 3D do Tesla Model S. Você pode separar e inspecionar os componentes.');return}
- if(c.includes('que horas')||c.includes('horas são')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR'));return}
- if(c.includes('que dia')||c.includes('data de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR'));return}
- if(c.includes('clima')){weather();return}
- if(c.includes('anot')){saveNote();return}
- if(c.includes('cronômetro')){stopWatch();return}
- if(c.includes('cancelar temporizador')){stopTimer();return}
- if(c.includes('temporizador')){startTimer();return}
- if(c.includes('calculadora')||c.includes('calcular')){calculator();return}
+
+let lastJarvisReply='Sistemas online.',pendingVoiceTask=null,pomodoroActive=false,visualMotion=true,highContrast=false,uiZoom=1,uiFont=13;
+function voiceOpen(url,label){window.open(url,'_blank','noopener');reply('Abrindo '+label+'.')}
+function voiceSearch(base,q,label){q=(q||'').trim();if(!q){pendingVoiceTask={type:'search',base,label};reply('O que devo pesquisar?');return}voiceOpen(base+encodeURIComponent(q),label+' para '+q)}
+function askNext(task,promptText){pendingVoiceTask=task;reply(promptText)}
+function durationFrom(t){const m=t.match(/(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b/i);if(!m)return 0;const n=Number(m[1].replace(',','.')),u=m[2].toLowerCase();return Math.round(n*(u.startsWith('h')?3600:u.startsWith('m')?60:1))}
+function startVoiceTimer(n){if(!n||n<1||n>86400){reply('Diga um tempo entre um segundo e vinte e quatro horas.');return}clearTimeout(timerId);timerId=setTimeout(()=>{timerId=null;reply('Atenção. Seu temporizador terminou.');},n*1000);reply('Temporizador iniciado para '+n+' segundos.')}
+function addVoiceNote(t){t=(t||'').trim();if(!t){askNext({type:'note'},'O que devo anotar?');return}const a=getNotes();a.push({text:t,date:new Date().toLocaleString('pt-BR')});localStorage.setItem('jarvis_notes',JSON.stringify(a));reply('Anotação salva: '+t)}
+function worldClockByName(city){const z={'curitiba':'America/Sao_Paulo','são paulo':'America/Sao_Paulo','nova york':'America/New_York','londres':'Europe/London','tóquio':'Asia/Tokyo','lisboa':'Europe/Lisbon','paris':'Europe/Paris','dubai':'Asia/Dubai','sydney':'Australia/Sydney'};try{reply('Horário em '+city+': '+new Date().toLocaleString('pt-BR',{timeZone:z[(city||'').toLowerCase()]||city})+'.')}catch{reply('Não reconheci esse fuso horário. Tente Londres, Nova York ou Tóquio.')}}
+function showStatus(){reply('Diagnóstico. Bateria: '+$('battery').textContent+'. Conexão: '+$('network').textContent+'. Modo gamer '+(gamer?'ativado':'desativado')+'. Modo foco '+(focusMode?'ativado':'desativado')+'.')}
+function setPageVoice(page){showPage(page,document.querySelector('nav button[data-page="settings"]'));reply('Abrindo '+({home:'central',apps:'aplicativos',tools:'ferramentas',vision:'visão global',holo3d:'holograma 3D',settings:'ajustes'}[page]||page)+'.')}
+function safeMath(t){let x=t.toLowerCase().replace(/quanto é|calcule|calcular|resultado de|por favor/g,'').replace(/mais/g,'+').replace(/menos/g,'-').replace(/vezes|multiplicado por/g,'*').replace(/dividido por/g,'/').replace(/vírgula/g,'.').replace(/,/g,'.').replace(/[^0-9+*/().%\-\s]/g,'').trim();if(!x)return null;try{const a=x.match(/\d+(?:\.\d+)?|[()+*/%\-]/g)||[];let i=0;function f(){const t=a[i++];if(t==='('){const v=e();if(a[i++]!==')')throw Error();return v}if(t==='-')return-f();const n=Number(t);if(!Number.isFinite(n))throw Error();return n}function m(){let v=f();while(['*','/','%'].includes(a[i])){const o=a[i++],n=f();v=o==='*'?v*n:o==='/'?v/n:v%n}return v}function e(){let v=m();while(['+','-'].includes(a[i])){const o=a[i++],n=m();v=o==='+'?v+n:v-n}return v}const v=e();return i===a.length&&Number.isFinite(v)?v:null}catch{return null}}
+function unitConvertVoice(raw){const m=raw.match(/([0-9]+(?:[.,][0-9]+)?)\s*(km|m|cm|mm|kg|g|c|f)\b/i);if(!m){reply('Diga o valor e a unidade, por exemplo: dez quilômetros.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase(),map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};reply(v+' '+u+' equivalem a '+map[u]+'.')}
+function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, buscar músicas, consultar notícias e clima, criar notas, temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma, procurar webcams públicas e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; temporizador de cinco minutos; exploda as peças; abra a visão global.')}
+function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
+function sendCommand(spokenText){
+ const cmd=(spokenText||$('command')?.value||'').trim();if(!cmd)return;if($('command'))$('command').value='';message(cmd,'user');
+ const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const has=(...terms)=>terms.some(t=>c.includes(t));
+ if(handlePendingVoice(cmd))return;
+ // 100 atalhos de voz organizados por categorias.
+ if(has('parar de ouvir','desligar microfone','pausar microfone')){voiceListening=false;try{recognition&&recognition.stop()}catch{};reply('Microfone em espera.');return} // 1
+ if(has('ajuda','o que voce faz','quais comandos')){showHelp();return} // 2
+ if(has('spotify','tocar musica','procure musica','buscar musica')){const q=cmd.replace(/spotify|tocar musica|procure musica|buscar musica|por favor/ig,'').trim();if(q){$('music').value=q;playSpotify()}else voiceOpen('https://open.spotify.com/','Spotify');return} // 3
+ if(has('abrir youtube')){voiceOpen('https://youtube.com/','YouTube');return} // 4
+ if(has('pesquisar no youtube','buscar video')){voiceSearch('https://www.youtube.com/results?search_query=',cmd.replace(/pesquisar no youtube|buscar video/ig,''),'YouTube');return} // 5
+ if(has('abrir whatsapp')){voiceOpen('https://wa.me/','WhatsApp');return} // 6
+ if(has('abrir instagram')){voiceOpen('https://instagram.com/','Instagram');return} // 7
+ if(has('abrir discord')){voiceOpen('https://discord.com/app','Discord');return} // 8
+ if(has('abrir github')){voiceOpen('https://github.com/','GitHub');return} // 9
+ if(has('abrir google')){voiceOpen('https://google.com/','Google');return} // 10
+ if(has('abrir mapas','abrir maps')){voiceOpen('https://maps.google.com/','Google Maps');return} // 11
+ if(has('pesquisar na internet','pesquise sobre','pesquisar sobre','buscar na web')){voiceSearch('https://www.google.com/search?q=',cmd.replace(/pesquisar na internet|pesquise sobre|pesquisar sobre|buscar na web/ig,''),'pesquisa');return} // 12
+ if(has('wikipedia','enciclopedia')){voiceSearch('https://pt.wikipedia.org/wiki/Especial:Pesquisar?search=',cmd.replace(/wikipedia|enciclopedia|pesquisar/ig,''),'Wikipedia');return} // 13
+ if(has('traduzir','traduza')){const q=cmd.replace(/traduzir|traduza/ig,'').trim();if(q)voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(q)+'&op=translate','tradução');else askNext({type:'translate'},'Diga o texto que deseja traduzir.');return} // 14
+ if(has('rota para','como chegar','ir para')){const q=cmd.replace(/rota para|como chegar|ir para/ig,'').trim();if(q)voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q),'rota');else askNext({type:'route'},'Qual é o destino?');return} // 15
+ if(has('noticias','manchetes')){loadNews(true);return} // 16
+ if(has('clima','temperatura')){weather();return} // 17
+ if(has('que horas','horas sao','horario agora')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR')+'.');return} // 18
+ if(has('que dia','qual a data','data de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');return} // 19
+ if(has('bateria')){reply('A bateria está em '+$('battery').textContent+'.');return} // 20
+ if(has('internet','conexao')){reply('Estado da conexão: '+$('network').textContent+'.');return} // 21
+ if(has('diagnostico','status do sistema','status geral')){showStatus();return} // 22
+ if(has('modo gamer')){toggleGame();return} // 23
+ if(has('modo foco')){toggleFocus();return} // 24
+ if(has('temporizador','timer')){const n=durationFrom(c);if(n)startVoiceTimer(n);else askNext({type:'timer'},'Por quanto tempo? Diga, por exemplo, cinco minutos.');return} // 25
+ if(has('cancelar temporizador','parar temporizador','cancelar timer')){stopTimer();return} // 26
+ if(has('iniciar cronometro','comecar cronometro','cronometro')){if(!watchInterval){watchStart=Date.now();watchInterval=setInterval(()=>$('toolResult').textContent='Cronômetro: '+Math.floor((Date.now()-watchStart)/1000)+' segundos',500)}reply('Cronômetro iniciado.');return} // 27
+ if(has('parar cronometro')){if(watchInterval){clearInterval(watchInterval);watchInterval=null;reply('Cronômetro parado em '+Math.floor((Date.now()-watchStart)/1000)+' segundos.')}else reply('O cronômetro já está parado.');return} // 28
+ if(has('zerar cronometro','resetar cronometro')){if(watchInterval)clearInterval(watchInterval);watchInterval=null;watchStart=Date.now();reply('Cronômetro zerado.');return} // 29
+ if(has('pomodoro','sessao de foco')){if(pomodoroId)clearTimeout(pomodoroId);pomodoroActive=true;reply('Sessão de foco iniciada por vinte e cinco minutos.');pomodoroId=setTimeout(()=>{pomodoroId=null;pomodoroActive=false;reply('Sua sessão de foco terminou.');},1500000);return} // 30
+ if(has('parar pomodoro','cancelar pomodoro')){if(pomodoroId)clearTimeout(pomodoroId);pomodoroId=null;pomodoroActive=false;reply('Pomodoro cancelado.');return} // 31
+ if(has('anote','anotar','crie uma nota','nova anotacao')){addVoiceNote(cmd.replace(/anote|anotar|crie uma nota|nova anotacao/ig,''));return} // 32
+ if(has('minhas anotacoes','listar anotacoes','ler anotacoes','mostrar anotacoes')){const a=getNotes();reply(a.length?'Você tem '+a.length+' anotações. '+a.slice(-5).map((n,i)=>'Nota '+(i+1)+': '+n.text).join('. '):'Não há anotações salvas.');return} // 33
+ if(has('apagar ultima anotacao','excluir ultima nota')){const a=getNotes();if(!a.length){reply('Não há anotações.');return}a.pop();localStorage.setItem('jarvis_notes',JSON.stringify(a));reply('Última anotação apagada.');return} // 34
+ if(has('apagar todas as anotacoes','limpar todas as notas')){localStorage.removeItem('jarvis_notes');reply('Todas as anotações foram apagadas.');return} // 35
+ if(has('exportar anotacoes','baixar notas')){exportNotes();return} // 36
+ if(has('copiar ultima anotacao')){copyLatestNote();return} // 37
+ if(has('qr code','criar qr')){const q=cmd.replace(/qr code|criar qr/ig,'').trim();if(q)voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(q),'QR Code');else askNext({type:'qr'},'Diga o texto ou link para o QR Code.');return} // 38
+ if(has('converter unidade','converter medidas','converta')){unitConvertVoice(cmd);return} // 39
+ if(has('dolar','cambio','cotacao')){currencyConvert();return} // 40
+ if(has('horario em','hora em','horas em')){const city=cmd.replace(/horario em|hora em|horas em/ig,'').trim();if(city)worldClockByName(city);else askNext({type:'world'},'De qual cidade deseja saber o horário?');return} // 41
+ if(has('curiosidade','fato interessante')){randomFact();return} // 42
+ if(has('frase do dia','me motive','frase motivacional')){dailyQuote();return} // 43
+ if(has('ler conversa','leia a conversa')){readScreen();return} // 44
+ if(has('limpar conversa','apagar conversa')){clearChat();reply('Histórico visual da conversa limpo.');return} // 45
+ if(has('abrir central','pagina inicial','tela inicial')){setPageVoice('home');return} // 46
+ if(has('abrir aplicativos','pagina aplicativos')){setPageVoice('apps');return} // 47
+ if(has('abrir ferramentas','pagina ferramentas')){setPageVoice('tools');return} // 48
+ if(has('visao global','webcams publicas','cameras publicas')){setPageVoice('vision');return} // 49
+ if(has('holograma 3d','explorador 3d','modelo 3d','tesla')){setPageVoice('holo3d');return} // 50
+ if(has('abrir ajustes','configuracoes')){setPageVoice('settings');return} // 51
+ if(has('explodir pecas','separar pecas','desmontar modelo')){if(!holoExploded)toggleHoloExplode();reply('Peças separadas.');return} // 52
+ if(has('remontar pecas','juntar pecas','recolher pecas')){if(holoExploded)toggleHoloExplode();reply('Modelo remontado.');return} // 53
+ if(has('rotacao automatica','girar holograma')){toggleHoloAuto();reply(holoAuto?'Rotação automática ativada.':'Rotação automática pausada.');return} // 54
+ if(has('ligar camera','ativar camera do holograma')){startHoloCamera();return} // 55
+ if(has('desligar camera','parar camera')){stopHoloCamera();reply('Câmera desligada.');return} // 56
+ if(has('inspecionar carroceria','mostrar carroceria')){focusHoloPart('body');reply('Destacando a carroceria.');return} // 57
+ if(has('inspecionar bateria','mostrar bateria')){focusHoloPart('battery');reply('Destacando a bateria.');return} // 58
+ if(has('inspecionar motores','mostrar motores')){focusHoloPart('motors');reply('Destacando os motores.');return} // 59
+ if(has('inspecionar rodas','mostrar rodas')){focusHoloPart('wheels');reply('Destacando as rodas.');return} // 60
+ if(has('inspecionar vidros','mostrar vidros')){focusHoloPart('glass');reply('Destacando os vidros.');return} // 61
+ if(has('inspecionar luzes','mostrar iluminacao')){focusHoloPart('lights');reply('Destacando a iluminação.');return} // 62
+ if(has('informacoes do navegador','qual navegador')){reply('Navegador: '+navigator.userAgent);return} // 63
+ if(has('armazenamento disponivel','espaco de armazenamento')){if(navigator.storage?.estimate)navigator.storage.estimate().then(x=>reply('Armazenamento estimado usado: '+Math.round((x.usage||0)/1048576)+' megabytes.')).catch(()=>reply('Estimativa indisponível.'));else reply('Este navegador não informa o armazenamento.');return} // 64
+ if(has('mostrar diagnostico','mostrar status')){setPageVoice('home');return} // 65
+ if(has('esconder diagnostico')){$('home').classList.add('hidden');reply('Painel de diagnóstico ocultado.');return} // 66
+ if(has('pausar animacoes','desativar animacoes')){visualMotion=false;document.body.classList.add('reduced-motion');reply('Animações pausadas.');return} // 67
+ if(has('ativar animacoes','retomar animacoes')){visualMotion=true;document.body.classList.remove('reduced-motion');reply('Animações ativadas.');return} // 68
+ if(has('alto contraste','contraste alto')){highContrast=!highContrast;document.body.classList.toggle('high-contrast',highContrast);reply(highContrast?'Contraste reforçado.':'Contraste normal restaurado.');return} // 69
+ if(has('aumentar zoom','aproximar tela')){uiZoom=Math.min(1.3,uiZoom+.1);document.querySelector('main').style.zoom=uiZoom;reply('Zoom em '+Math.round(uiZoom*100)+' por cento.');return} // 70
+ if(has('diminuir zoom','afastar tela')){uiZoom=Math.max(.8,uiZoom-.1);document.querySelector('main').style.zoom=uiZoom;reply('Zoom em '+Math.round(uiZoom*100)+' por cento.');return} // 71
+ if(has('resetar zoom','zoom normal')){uiZoom=1;document.querySelector('main').style.zoom='1';reply('Zoom restaurado.');return} // 72
+ if(has('aumentar texto','letra maior')){uiFont=Math.min(20,uiFont+1);document.body.style.fontSize=uiFont+'px';reply('Texto ampliado.');return} // 73
+ if(has('diminuir texto','letra menor')){uiFont=Math.max(11,uiFont-1);document.body.style.fontSize=uiFont+'px';reply('Texto reduzido.');return} // 74
+ if(has('repetir resposta','repita')){say(lastJarvisReply);return} // 75
+ if(has('parar voz','silencio')){stopSpeech();return} // 76
+ if(has('falar novamente','reativar voz')){speechOn=true;reply('Voz de resposta ativada.');return} // 77
+ if(has('saudacao','ola jarvis','bom dia jarvis','boa noite jarvis')){reply('Olá. Sistemas operacionais e aguardando suas instruções.');return} // 78
+ if(has('cancelar pedido','cancelar comando')){pendingVoiceTask=null;if(aiController)aiController.abort();reply('Comando pendente cancelado.');return} // 79
+ if(has('buscar webcam em curitiba','camera publica de curitiba')){quickVision('Curitiba');setPageVoice('vision');return} // 80
+ if(has('buscar webcam','procurar webcam')){setPageVoice('vision');askNext({type:'search',base:'https://www.google.com/search?q=',label:'webcam pública'},'Qual cidade ou ponto turístico devo procurar?');return} // 81
+ if(has('abrir skyline webcams')){voiceOpen('https://www.skylinewebcams.com/','SkylineWebcams');return} // 82
+ if(has('abrir earthcam')){voiceOpen('https://www.earthcam.com/','EarthCam');return} // 83
+ if(has('fechar transmissao','fechar camera publica')){closePublicStream();reply('Transmissão fechada.');return} // 84
+ if(has('temporizador de cinco minutos','timer de cinco minutos')){startVoiceTimer(300);return} // 85
+ if(has('temporizador de dez minutos','timer de dez minutos')){startVoiceTimer(600);return} // 86
+ if(has('temporizador de meia hora','timer de trinta minutos')){startVoiceTimer(1800);return} // 87
+ if(has('numero aleatorio','sortear numero')){const m=cmd.match(/entre\s+(\d+)\s+e\s+(\d+)/i),a=m?Number(m[1]):1,b=m?Number(m[2]):100;reply('Número sorteado: '+(Math.floor(Math.random()*(Math.max(a,b)-Math.min(a,b)+1))+Math.min(a,b))+'.');return} // 88
+ if(has('jogar moeda','cara ou coroa')){reply(Math.random()<.5?'Deu cara.':'Deu coroa.');return} // 89
+ if(has('jogar dado','rolar dado')){reply('O dado mostrou '+(1+Math.floor(Math.random()*6))+'.');return} // 90
+ if(has('dia da semana')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long'})+'.');return} // 91
+ if(has('mes atual')){reply('Estamos em '+new Date().toLocaleDateString('pt-BR',{month:'long'})+'.');return} // 92
+ if(has('ano atual')){reply('Estamos em '+new Date().getFullYear()+'.');return} // 93
+ if(has('recarregar jarvis','atualizar sistema')){reply('Atualizando a interface.');setTimeout(()=>location.reload(),900);return} // 94
+ if(has('voltar ao inicio','voltar para central')){setPageVoice('home');return} // 95
+ if(has('calcular','quanto e')){const n=safeMath(cmd);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return} // 96
+ if(has('abrir camera publica','ver cameras de rua')){setPageVoice('vision');reply('Use uma fonte de webcam pública e autorizada.');return} // 97
+ if(has('status da bateria','nivel da bateria')){reply('Nível de bateria: '+$('battery').textContent+'.');return} // 98
+ if(has('conexao atual','estou online')){reply(navigator.onLine?'A conexão está ativa.':'O dispositivo está sem conexão.');return} // 99
+ if(has('reiniciar holograma','centralizar holograma')){resetHolo3D();reply('Holograma centralizado.');return} // 100
  askAI(cmd);
 }
+
 function updateClock(){
  const now=new Date();$('clock').textContent=now.toLocaleTimeString('pt-BR');
  $('date').textContent=now.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
