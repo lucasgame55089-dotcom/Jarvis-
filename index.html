@@ -595,8 +595,8 @@ function startVoice(){
   try{
    recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=true;
    recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING'};
-   recognition.onresult=e=>{const last=e.results[e.results.length-1];if(last&&last.isFinal){const spoken=last[0].transcript.trim();if(spoken)sendCommand(spoken)}};
-   recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento. Vou tentar ouvir novamente.')};
+   recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i];if(result&&result.isFinal){const spoken=(result[0]?.transcript||'').trim();if(spoken){$('coreState').textContent='PROCESSING';sendCommand(spoken)}}}};
+   recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error==='network'){message('O serviço de reconhecimento perdeu a conexão. Verifique a internet e tente novamente.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento: '+e.error+'. Verifique a permissão do microfone e tente novamente.')};
    recognition.onend=()=>{if(voiceListening&&!voiceOutputActive){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else if(!voiceListening){$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
    recognition.start();
   }catch(err){voiceRestartTimer=setTimeout(listen,900)}
@@ -717,7 +717,7 @@ function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, busca
 function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
 function sendCommand(spokenText){
  const cmd=(spokenText||$('command')?.value||'').trim();if(!cmd)return;if($('command'))$('command').value='';message(cmd,'user');
- const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^jarvis\s+/,'').trim();
  const has=(...terms)=>terms.some(t=>c.includes(t));
  if(handlePendingVoice(cmd))return;
  // 100 atalhos de voz organizados por categorias.
@@ -738,11 +738,11 @@ function sendCommand(spokenText){
  if(has('rota para','como chegar','ir para')){const q=cmd.replace(/rota para|como chegar|ir para/ig,'').trim();if(q)voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q),'rota');else askNext({type:'route'},'Qual é o destino?');return} // 15
  if(has('noticias','manchetes')){loadNews(true);return} // 16
  if(has('clima','temperatura')){weather();return} // 17
- if(has('que horas','horas sao','horario agora')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR')+'.');return} // 18
- if(has('que dia','qual a data','data de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');return} // 19
- if(has('bateria')){reply('A bateria está em '+$('battery').textContent+'.');return} // 20
+ if(has('que horas','horas sao','horario agora','me diga a hora','me fala a hora','qual e a hora','hora atual','horas agora')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR')+'.');return} // 18
+ if(has('que dia','qual a data','data de hoje','me diga a data','dia de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');return} // 19
+ if(has('bateria','nivel da bateria','quanto de bateria')){reply('A bateria está em '+$('battery').textContent+'.');return} // 20
  if(has('internet','conexao')){reply('Estado da conexão: '+$('network').textContent+'.');return} // 21
- if(has('diagnostico','status do sistema','status geral')){showStatus();return} // 22
+ if(has('diagnostico','status do sistema','status geral','como esta o sistema')){showStatus();return} // 22
  if(has('modo gamer')){toggleGame();return} // 23
  if(has('modo foco')){toggleFocus();return} // 24
  if(has('temporizador','timer')){const n=durationFrom(c);if(n)startVoiceTimer(n);else askNext({type:'timer'},'Por quanto tempo? Diga, por exemplo, cinco minutos.');return} // 25
