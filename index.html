@@ -408,6 +408,51 @@ body.computer-mode .helmet-analysis-panel{min-height:0;max-height:none}body.comp
 body.computer-mode .computer-bottom{flex:0 0 auto;flex-wrap:wrap;gap:6px}body.computer-mode .computer-actions{flex-wrap:wrap;gap:5px}body.computer-mode .computer-actions .btn{padding:6px 8px;font-size:8px}
 @media(max-width:680px){body.computer-mode main{padding:6px}body.computer-mode .computer-grid{grid-template-columns:minmax(0,1fr) minmax(175px,.85fr)}body.computer-mode .helmet-rail{display:none}body.computer-mode .computer-core{padding:7px}body.computer-mode .computer-orb{width:min(17vh,120px)}body.computer-mode .computer-side{grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}body.computer-mode .computer-top{padding:0 4px 4px}body.computer-mode .computer-bottom{gap:4px}body.computer-mode .computer-actions .btn{font-size:7px;padding:5px 6px}}
 @media(max-height:430px){body.computer-mode .computer-grid{grid-template-columns:minmax(0,1fr) minmax(175px,.85fr)}body.computer-mode .computer-top{padding:0 4px}body.computer-mode .computer-top h1{font-size:15px}body.computer-mode .computer-core{gap:4px}body.computer-mode .helmet-camera{flex-basis:21vh;min-height:85px}body.computer-mode .helmet-camera video{min-height:85px}body.computer-mode .computer-orb{width:min(14vh,90px)}body.computer-mode .computer-response{display:none}}
+
+/* FINAL HUD LAYOUT FIX — remove conflicting radial positioning */
+body.computer-mode main{inset:0!important;width:100vw!important;height:100dvh!important;transform:none!important;padding:8px!important;overflow:hidden!important}
+body.computer-mode #computer{display:grid!important;grid-template-rows:48px minmax(0,1fr) 48px!important;gap:7px!important;width:100%!important;height:100%!important;overflow:hidden!important}
+body.computer-mode .computer-grid{position:relative!important;display:grid!important;grid-template-columns:minmax(110px,.72fr) minmax(220px,1.55fr) minmax(170px,1fr)!important;gap:10px!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+body.computer-mode .helmet-rail{display:flex!important;position:relative!important;inset:auto!important;min-width:0!important;min-height:0!important;flex-direction:column!important;justify-content:space-around!important}
+body.computer-mode .computer-core{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;border-radius:3px!important;padding:10px!important;display:flex!important;flex-direction:column!important;justify-content:space-around!important;align-items:stretch!important;gap:6px!important;overflow:hidden!important}
+body.computer-mode .computer-core-head,body.computer-mode .computer-core-foot{position:relative!important;inset:auto!important;transform:none!important;display:flex!important;justify-content:space-between!important;flex:0 0 auto!important}
+body.computer-mode .helmet-camera{display:block!important;flex:0 1 42%!important;width:100%!important;min-height:90px!important;height:auto!important}
+body.computer-mode .helmet-camera video{width:100%!important;height:100%!important;min-height:90px!important;object-fit:cover!important}
+body.computer-mode .computer-orb{position:relative!important;left:auto!important;top:auto!important;transform:none!important;flex:0 1 auto!important;width:min(18vh,145px)!important;max-width:45%!important;height:auto!important;aspect-ratio:1!important;margin:2px auto!important}
+body.computer-mode .computer-response{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;display:block!important;flex:0 0 auto!important;min-height:26px!important;max-height:8vh!important}
+body.computer-mode .computer-side{position:relative!important;inset:auto!important;display:grid!important;grid-template-rows:minmax(70px,.9fr) minmax(90px,1.4fr) auto!important;gap:7px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;pointer-events:auto!important}
+body.computer-mode .computer-panel{position:relative!important;inset:auto!important;min-width:0!important;min-height:0!important;max-height:none!important;padding:8px!important;overflow:hidden!important;background:linear-gradient(135deg,rgba(8,37,54,.82),rgba(1,9,17,.94))!important;border:1px solid rgba(76,191,224,.32)!important}
+body.computer-mode .computer-panel-title{display:flex!important;position:relative!important;margin-bottom:6px!important}
+body.computer-mode .computer-news{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(58px,1fr)!important;gap:6px!important;width:100%!important;height:calc(100% - 22px)!important;min-height:0!important;overflow:auto!important;align-content:start!important}
+body.computer-mode .computer-news-card{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:58px!important;max-height:100px!important;padding:0!important;overflow:hidden!important;pointer-events:auto!important}
+body.computer-mode .computer-news-card img{display:block!important;flex:1 1 auto!important;width:100%!important;height:calc(100% - 22px)!important;min-height:35px!important;object-fit:cover!important}
+body.computer-mode .computer-news-caption{height:22px!important;min-height:22px!important;padding:3px 4px!important;font-size:8px!important;line-height:16px!important}
+body.computer-mode .computer-system{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;justify-content:space-around!important;gap:8px!important;width:100%!important;margin:0!important}
+body.computer-mode .computer-bottom{position:relative!important;display:flex!important;justify-content:center!important;align-items:center!important;min-height:0!important;height:48px!important;overflow-x:auto!important;overflow-y:hidden!important}
+body.computer-mode .computer-actions{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:5px!important;min-width:max-content!important}
+body.computer-mode .computer-feed{display:none!important}
+@media(max-width:760px){
+ body.computer-mode main{padding:5px!important}
+ body.computer-mode #computer{grid-template-rows:38px minmax(0,1fr) 44px!important;gap:4px!important}
+ body.computer-mode .computer-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:5px!important}
+ body.computer-mode .helmet-rail{display:none!important}
+ body.computer-mode .computer-core{padding:6px!important}
+ body.computer-mode .computer-orb{width:min(14vh,100px)!important}
+ body.computer-mode .computer-side{grid-template-rows:minmax(65px,.8fr) minmax(85px,1.5fr) auto!important;gap:4px!important}
+ body.computer-mode .computer-panel{padding:5px!important}
+ body.computer-mode .computer-news{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ body.computer-mode .computer-news-card{min-height:48px!important}
+ body.computer-mode .computer-actions{gap:4px!important}
+ body.computer-mode .computer-actions .btn{font-size:7px!important;padding:5px 6px!important}
+}
+@media(max-height:430px){
+ body.computer-mode #computer{grid-template-rows:34px minmax(0,1fr) 38px!important}
+ body.computer-mode .computer-grid{grid-template-columns:minmax(85px,.65fr) minmax(190px,1.5fr) minmax(145px,1fr)!important}
+ body.computer-mode .computer-orb{width:min(14vh,95px)!important}
+ body.computer-mode .helmet-camera{flex-basis:35%!important;min-height:65px!important}
+ body.computer-mode .computer-side{grid-template-rows:minmax(55px,.7fr) minmax(70px,1.4fr) auto!important}
+}
+
 </style>
 </head>
 <body>
@@ -1358,27 +1403,58 @@ let computerVisionStream=null,computerVisionBusy=false,computerVisionAuto=false,
 function setComputerVisionState(text){const el=$('computerVisionState');if(el)el.textContent=text}
 async function startComputerVision(){
  if(computerVisionStream||computerVisionBusy)return;
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige HTTPS e permissão do navegador. Abra pelo GitHub Pages e permita o acesso à câmera.');return}
- computerVisionBusy=true;const startButton=$('computerVisionStart'),placeholder=$('computerVisionPlaceholder');
- if(startButton)startButton.disabled=true;if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';
- const key=localStorage.getItem('jarvis_key');if(!key)reply('A câmera vai abrir sem IA. Para reconhecer e pesquisar os objetos, configure uma chave Gemini em Ajustes.');
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige uma página segura HTTPS e suporte do navegador. Abra pelo GitHub Pages.');return}
+ computerVisionBusy=true;
+ const startButton=$('computerVisionStart'),placeholder=$('computerVisionPlaceholder'),video=$('computerVisionVideo'),panel=$('helmetCameraPanel');
+ if(startButton)startButton.disabled=true;
+ if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';
  let stream=null;
  try{
-  const attempts=[{audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}}},{audio:false,video:{facingMode:'environment'}},{audio:false,video:true}];let lastError=null;
-  for(const constraints of attempts){try{stream=await navigator.mediaDevices.getUserMedia(constraints);break}catch(err){lastError=err;if(err?.name==='NotAllowedError'||err?.name==='SecurityError')throw err}}
+  const attempts=[
+   {audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:24}}},
+   {audio:false,video:{facingMode:'environment'}},
+   {audio:false,video:true}
+  ];
+  let lastError=null;
+  for(const constraints of attempts){
+   try{stream=await navigator.mediaDevices.getUserMedia(constraints);break}
+   catch(err){lastError=err;if(err?.name==='NotAllowedError'||err?.name==='SecurityError'||err?.name==='NotReadableError')throw err}
+  }
   if(!stream)throw(lastError||new Error('Nenhuma câmera disponível'));
-  const video=$('computerVisionVideo');if(!video)throw new Error('Vídeo não encontrado na interface.');
-  video.muted=true;video.playsInline=true;video.srcObject=stream;await video.play();computerVisionStream=stream;
-  $('helmetCameraPanel')?.classList.add('live');if(startButton)startButton.disabled=true;
-  $('computerVisionAnalyze').disabled=false;$('computerVisionStop').disabled=false;if(placeholder)placeholder.textContent='CÂMERA ATIVA';
-  setComputerVisionState('OPTICAL SENSOR / ONLINE');$('computerVisionResults').textContent=key?'Câmera conectada. Preparando análise...':'Câmera conectada. Configure Gemini para reconhecer objetos.';
+  if(!video)throw new Error('Elemento de vídeo não encontrado');
+  computerVisionStream=stream;
+  video.muted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=stream;
+  panel?.classList.add('live');
+  await new Promise((resolve,reject)=>{
+   if(video.readyState>=1&&video.videoWidth){resolve();return}
+   const timer=setTimeout(()=>reject(new Error('A câmera não enviou imagem. Feche outros aplicativos e tente novamente.')),8000);
+   video.onloadedmetadata=()=>{clearTimeout(timer);resolve()};
+   video.onerror=()=>{clearTimeout(timer);reject(new Error('O navegador não conseguiu exibir o vídeo da câmera.'))};
+  });
+  await video.play();
+  if(startButton)startButton.disabled=true;
+  $('computerVisionAnalyze').disabled=false;$('computerVisionStop').disabled=false;
+  if(placeholder)placeholder.textContent='CÂMERA ATIVA';
+  setComputerVisionState('OPTICAL SENSOR / ONLINE');
+  const key=localStorage.getItem('jarvis_key');
+  $('computerVisionResults').textContent=key?'Câmera conectada. Preparando análise...':'Câmera conectada. Configure Gemini em Ajustes para reconhecer objetos.';
   if(key)await analyzeComputerVision();
+  else reply('Câmera ativada. Para reconhecer e pesquisar objetos, configure sua chave Gemini em Ajustes.');
  }catch(err){
-  if(stream)stream.getTracks().forEach(track=>track.stop());computerVisionStream=null;
-  if(placeholder)placeholder.textContent='VISUAL SENSOR OFFLINE';setComputerVisionState('CAMERA ACCESS ERROR');
-  const reason=err?.name==='NotAllowedError'?'permissão negada no navegador':err?.name==='NotFoundError'?'nenhuma câmera encontrada':err?.name==='NotReadableError'?'câmera em uso por outro aplicativo':err?.name==='OverconstrainedError'?'configuração de câmera incompatível':String(err?.message||err).slice(0,150);
-  reply('Não consegui abrir a câmera: '+reason+'. Confira a permissão do site e feche outros apps que usem a câmera.');
- }finally{computerVisionBusy=false;if(!computerVisionStream&&startButton)startButton.disabled=false}
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  computerVisionStream=null;
+  if(video){video.pause();video.srcObject=null}
+  panel?.classList.remove('live');
+  if(placeholder)placeholder.textContent='VISUAL SENSOR OFFLINE';
+  setComputerVisionState('CAMERA ACCESS ERROR');
+  const reason=err?.name==='NotAllowedError'?'permissão negada: libere a câmera nas permissões do site':err?.name==='NotFoundError'?'nenhuma câmera encontrada':err?.name==='NotReadableError'?'câmera ocupada por outro aplicativo':err?.name==='SecurityError'?'acesso bloqueado pelo navegador':String(err?.message||err).slice(0,180);
+  const msg='Não consegui abrir a câmera: '+reason+'.';
+  const result=$('computerVisionResults');if(result)result.textContent=msg;
+  reply(msg);
+ }finally{
+  computerVisionBusy=false;
+  if(!computerVisionStream&&startButton)startButton.disabled=false;
+ }
 }
 function stopComputerVision(){
  computerVisionAuto=false;clearTimeout(computerVisionTimer);computerVisionTimer=null;
