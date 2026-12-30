@@ -89,6 +89,17 @@ input{min-height:45px;border-radius:11px;background:rgba(2,12,23,.88);border-col
 @media(max-width:390px){main{padding-left:10px;padding-right:10px}.panel{padding:14px}.core-wrap{height:205px}.core{width:144px;height:144px}.core-inner{width:98px;height:98px}nav{gap:5px}nav button{padding:10px 11px;font-size:9px}}
 @media(min-width:600px){main{padding-top:22px}.hero{padding-top:25px}.core-wrap{height:250px}}
 
+
+/* Holograma de partículas inspirado na referência do vídeo */
+.hero{background:radial-gradient(ellipse at 50% 48%,rgba(13,69,111,.22),transparent 58%),linear-gradient(180deg,#061326,#020812);border-color:rgba(78,164,220,.14);box-shadow:0 18px 55px rgba(0,0,0,.38)}
+.hologram-wrap{height:270px;max-width:460px;margin:0 auto 5px;position:relative;overflow:hidden}
+#holo{width:100%;height:100%;display:block;filter:drop-shadow(0 0 9px rgba(64,164,255,.38))}
+.holo-label{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:3px;color:rgba(143,205,245,.62);white-space:nowrap}
+.holo-label span{color:#7de5ff;text-shadow:0 0 9px #48cfff}
+.hero .eyebrow{color:#9bc5df;letter-spacing:2.7px}
+.hero .mic{margin-top:8px}
+@media(max-width:390px){.hologram-wrap{height:235px}}
+
 </style>
 </head>
 <body>
@@ -104,7 +115,7 @@ input{min-height:45px;border-radius:11px;background:rgba(2,12,23,.88);border-col
 <section id="home">
 <div class="panel hero">
 <div class="clock" id="clock">00:00:00</div>
-<div class="core-wrap"><div class="orbit"></div><div class="core"><div class="core-inner">J.AI</div></div></div>
+<div class="core-wrap hologram-wrap"><canvas id="holo" aria-label="Holograma de partículas do JARVIS"></canvas><div class="holo-label">NEURAL CORE <span>●</span></div></div>
 <div class="eyebrow">SISTEMA DE INTELIGÊNCIA PESSOAL</div>
 <p id="greeting" class="sub">Todos os sistemas em espera. Aguardando comando.</p>
 <button class="btn primary mic" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
@@ -299,6 +310,61 @@ function updateClock(){
  const now=new Date();$('clock').textContent=now.toLocaleTimeString('pt-BR');
  $('date').textContent=now.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 }
+
+/* Núcleo holográfico: nuvem de partículas animada em canvas */
+function initHologram(){
+ const canvas=$('holo');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let w=0,h=0,points=[],raf=0,angle=0;
+ function resize(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  points=[];
+  const count=820;
+  for(let i=0;i<count;i++){
+   const y=-1+2*(i+.5)/count;
+   const a=i*2.3999632297;
+   const ring=Math.sqrt(Math.max(0,1-y*y));
+   const jitter=(Math.sin(i*12.9898)*.5+.5)*.13;
+   points.push({x:Math.cos(a)*ring*(.78+jitter),y:y*1.18,z:Math.sin(a)*ring,phase:i*1.71});
+  }
+ }
+ function draw(){
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2-2,scale=Math.min(w*.36,h*.39);
+  angle+=.0038;
+  const projected=[];
+  for(const p of points){
+   const x=p.x*Math.cos(angle)-p.z*Math.sin(angle);
+   const z=p.x*Math.sin(angle)+p.z*Math.cos(angle);
+   const taper=1-Math.max(0,p.y+.15)*.13;
+   const px=cx+x*scale*taper;
+   const py=cy+p.y*scale*.88;
+   const depth=(z+1)/2;
+   const twinkle=.55+.45*Math.sin(angle*3+p.phase);
+   projected.push({x:px,y:py,z,alpha:(.23+depth*.65)*twinkle,r:.55+depth*.8});
+  }
+  projected.sort((a,b)=>a.z-b.z);
+  ctx.globalCompositeOperation='lighter';
+  for(const p of projected){
+   ctx.beginPath();ctx.fillStyle='rgba(87,177,255,'+p.alpha.toFixed(3)+')';
+   ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  }
+  // anéis de leitura discretos ao redor do núcleo
+  ctx.strokeStyle='rgba(65,156,226,.15)';ctx.lineWidth=.7;
+  for(let k=0;k<3;k++){
+   ctx.beginPath();ctx.ellipse(cx,cy+scale*.66+k*7,scale*(.55+k*.12),7+k*2,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalCompositeOperation='source-over';
+  raf=requestAnimationFrame(draw);
+ }
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){resize();draw();cancelAnimationFrame(raf);return}
+ resize();draw();window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!raf)draw()});
+}
+
+initHologram();
 setInterval(updateClock,1000);updateClock();
 $('network').textContent=navigator.onLine?'Conectado':'Sem conexão';
 window.addEventListener('online',()=>$('network').textContent='Conectado');
