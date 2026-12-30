@@ -366,20 +366,37 @@ async function askAI(promptText){
  if(aiController)aiController.abort();
  const controller=new AbortController();aiController=controller;const current=++requestNumber;
  let timedOut=false;
- const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},18000);
+ const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},30000);
  $('status').textContent='● PENSANDO...';
  try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:controller.signal,
-   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1}})
-  });
-  let data={};try{data=await r.json()}catch{}
-  if(!r.ok){
-   const apiMessage=data.error?.message||'A API não retornou detalhes.';
-   const apiStatus=data.error?.status||'';
-   const detail='HTTP '+r.status+(apiStatus?' ('+apiStatus+')':'')+': '+apiMessage;
-   const err=new Error(detail);err.httpStatus=r.status;throw err;
+  const requestBody={systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1}};
+  let r,data={},lastError=null;
+  // Erros 5xx costumam ser temporários. Faz até 3 tentativas sem pedir novo comando.
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:controller.signal,
+     body:JSON.stringify(requestBody)
+    });
+    data={};try{data=await r.json()}catch{}
+    if(r.ok)break;
+    const status=r.status;
+    const apiMessage=data.error?.message||'A API não retornou detalhes.';
+    const apiStatus=data.error?.status||'';
+    lastError=new Error('HTTP '+status+(apiStatus?' ('+apiStatus+')':'')+': '+apiMessage);
+    lastError.httpStatus=status;
+    if(![500,502,503,504].includes(status)||attempt===2)throw lastError;
+   }catch(err){
+    if(err.name==='AbortError')throw err;
+    if(err.httpStatus){lastError=err;if(![500,502,503,504].includes(err.httpStatus)||attempt===2)throw err;}
+    else throw err;
+   }
+   await new Promise((resolve,reject)=>{
+    const wait=setTimeout(resolve,900*(attempt+1));
+    controller.signal.addEventListener('abort',()=>{clearTimeout(wait);reject(new DOMException('Aborted','AbortError'))},{once:true});
+   });
   }
+  if(!r?.ok&&lastError)throw lastError;
   if(current!==requestNumber)return;
   const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui gerar uma resposta.';
   reply(answer);
@@ -392,7 +409,8 @@ async function askAI(promptText){
    if(e.httpStatus===401)msg='A chave da API Gemini parece inválida ou expirada. Confira a chave no Google AI Studio.';
    if(e.httpStatus===403)msg='A chave não tem permissão para usar esse modelo ou o projeto está restrito. Confira as permissões no Google AI Studio.';
    if(e.httpStatus===404)msg='Esse modelo não foi encontrado ou não está disponível para sua chave. Na aba Ajustes, tente gemini-2.5-flash.';
-   if(e.httpStatus===429)msg='O limite gratuito de requisições foi atingido. Aguarde um pouco e tente novamente.';
+   if(e.httpStatus===429)msg='O limite de requisições do Gemini foi atingido. Aguarde um pouco e tente novamente.';
+   if([500,502,503,504].includes(e.httpStatus))msg='Os servidores do Gemini estão temporariamente sobrecarregados ou indisponíveis. O JARVIS já tentou novamente automaticamente. Espere um instante e tente outra vez.';
    reply(msg);
   }
  }finally{
