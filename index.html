@@ -257,19 +257,27 @@ function startVoice(){
 async function askAI(promptText){
  const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
- if(aiController)aiController.abort();aiController=new AbortController();const current=++requestNumber;
- $('status').textContent='● PROCESSANDO';
+ if(aiController)aiController.abort();
+ const controller=new AbortController();aiController=controller;const current=++requestNumber;
+ let timedOut=false;
+ const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},25000);
+ $('status').textContent='● PENSANDO...';
  try{
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
-   method:'POST',headers:{'Content-Type':'application/json'},signal:aiController.signal,
-   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, um assistente virtual inteligente. Responda em português brasileiro, com clareza, naturalidade e objetividade. Não afirme que executou ações que não pode executar.'}]},contents:[{parts:[{text:promptText}]}],generationConfig:{temperature:.4,maxOutputTokens:220}})
+   method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, assistente virtual. Responda em português brasileiro, de forma natural, direta e breve. Não diga que fez algo que não pode executar.'}]},contents:[{parts:[{text:promptText}]}],generationConfig:{temperature:.3,maxOutputTokens:120,candidateCount:1}})
   });
   const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Erro na API');
   if(current!==requestNumber)return;
   const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui gerar uma resposta.';
   reply(answer);
- }catch(e){if(e.name!=='AbortError'&&current===requestNumber)reply('Falha ao acessar a IA. Confira a internet, a chave e o nome do modelo.')}
- finally{if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}}
+ }catch(e){
+  if(e.name!=='AbortError'&&current===requestNumber)reply('Não consegui acessar o Gemini. Confira a internet e as configurações.');
+  else if(timedOut&&current===requestNumber)reply('O Gemini demorou demais para responder. Tente novamente em alguns instantes.');
+ }finally{
+  clearTimeout(timeoutId);
+  if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}
+ }
 }
 function sendCommand(){
  const cmd=$('command').value.trim();if(!cmd)return;$('command').value='';message(cmd,'user');const c=cmd.toLowerCase();
