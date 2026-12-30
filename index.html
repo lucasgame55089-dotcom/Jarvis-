@@ -916,7 +916,7 @@ function syncComputerMic(){
  const active=!!voiceListening,b=$('computerMicButton');if(b)b.textContent=active?'Ⅱ PAUSAR MICROFONE':'🎙 ATIVAR MICROFONE';
  if($('computerListening'))$('computerListening').textContent=active?'MICROFONE ATIVO':'MICROFONE EM ESPERA';
 }
-function exitComputer(){stopComputerVision();if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});showPage('home',document.querySelector('nav button[data-page="home"]'))}
+function exitComputer(){stopComputerVision();if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});try{screen.orientation?.unlock?.()}catch{};document.body.classList.remove('vr-mode','computer-mode');showPage('home',document.querySelector('nav button[data-page="home"]'))}
 function updateComputerMetrics(){
  const now=new Date(),t=now.toLocaleTimeString('pt-BR');
  if($('computerClock'))$('computerClock').textContent=t;
@@ -1581,6 +1581,9 @@ async function startComputerVision(){
  }finally{if(token===computerVisionGeneration){computerVisionStarting=false;if(!computerVisionStream)setComputerVisionButton('off')}}
 }
 function toggleComputerVision(){if(computerVisionStream||computerVisionStarting){stopComputerVision();reply('Câmera desligada.')}else startComputerVision()}
+// Libera a câmera ao sair da página ou quando o navegador envia a aba para segundo plano.
+window.addEventListener('pagehide',()=>{try{stopComputerVision()}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&computerVisionStream){stopComputerVision();if($('computerStatus'))$('computerStatus').textContent='CÂMERA PAUSADA · ABA EM SEGUNDO PLANO'}});
 function stopComputerVision(){
  ++computerVisionGeneration;computerVisionStarting=false;cancelAnimationFrame(vrHandFrame);vrHandLandmarker?.close?.();vrHandLandmarker=null;vrLastVideoTime=-1;if($('vrHandCanvas'))$('vrHandCanvas').getContext('2d')?.clearRect(0,0,$('vrHandCanvas').width,$('vrHandCanvas').height);if($('vrHandCount'))$('vrHandCount').textContent='0 MÃOS';if($('computerListening'))$('computerListening').textContent='RASTREAMENTO DESATIVADO';if($('vrGestureInfo'))$('vrGestureInfo').textContent='Rastreamento desligado.';setComputerVisionAuto(false);if(computerVisionRequest){computerVisionRequest.abort();computerVisionRequest=null}
  const stream=computerVisionStream;computerVisionStream=null;if(stream)stream.getTracks().forEach(t=>t.stop());computerVisionAnalyzing=false;const video=$('computerVisionVideo');if(video){video.pause();video.srcObject=null}
