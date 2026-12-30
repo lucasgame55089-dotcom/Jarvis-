@@ -108,6 +108,38 @@ body.jarvis-speaking .holo-label{color:#b8ecff;text-shadow:0 0 12px #35baff}
 body.jarvis-speaking .holo-label span{color:#b7f6ff;text-shadow:0 0 15px #72eaff}
 body.jarvis-speaking .hero{border-color:rgba(91,209,255,.38);box-shadow:0 18px 55px rgba(0,0,0,.38),0 0 28px rgba(25,137,210,.12)}
 
+/* Redesign cinematográfico: núcleo limpo, partículas claras e interface discreta */
+:root{--bg:#030812;--panel:rgba(5,14,28,.9);--line:rgba(91,173,224,.16);--cyan:#a9dcff;--blue:#4e9bd7;--muted:#8298ad;--green:#9bd8c5}
+body{background:radial-gradient(ellipse at 50% 35%,#0b1b31 0%,#050d1b 45%,#02060e 100%);color:#e8f1fb}
+header{background:rgba(2,7,15,.88);border-bottom:1px solid rgba(138,193,235,.12)}
+.brand{color:#d9efff;text-shadow:0 0 18px rgba(92,167,235,.48);letter-spacing:4px}
+.status{color:#9bd8c5;background:rgba(80,160,135,.07);border-color:rgba(130,210,180,.16)}
+nav{background:linear-gradient(180deg,rgba(3,8,18,.96),rgba(3,8,18,.78))}
+nav button{background:rgba(12,25,43,.8);border-color:rgba(130,180,220,.15);color:#b9cde0}
+nav button.active{background:rgba(29,74,112,.55);border-color:rgba(140,205,250,.42);box-shadow:0 0 20px rgba(75,150,220,.12)}
+.panel{background:linear-gradient(145deg,rgba(8,20,37,.88),rgba(3,10,21,.94));border-color:rgba(115,171,215,.13);box-shadow:0 16px 42px rgba(0,0,0,.3)}
+.hero{background:radial-gradient(ellipse at 50% 48%,rgba(43,100,157,.2),transparent 60%),linear-gradient(180deg,#071326,#030914);border-color:rgba(115,180,230,.16)}
+.hologram-wrap{height:300px;max-width:520px}
+#holo{filter:drop-shadow(0 0 8px rgba(130,190,255,.28))}
+.holo-label{color:rgba(166,201,235,.58);letter-spacing:3.5px}
+.holo-label span{color:#c4e8ff;text-shadow:0 0 10px #86caff}
+.hero .eyebrow{color:#9bb9d4;letter-spacing:3px}
+.hero p{color:#91a9c2}
+.btn{background:rgba(12,29,49,.86);border-color:rgba(126,183,225,.18);color:#d9e9f8}
+.btn.primary{background:linear-gradient(135deg,#245c89,#153c62);border-color:rgba(154,213,255,.38);box-shadow:0 5px 22px rgba(60,125,190,.14)}
+.mic{min-width:205px;letter-spacing:1.5px}
+input{background:rgba(2,8,17,.9);border-color:rgba(120,175,220,.17)}
+.chat{background:rgba(1,5,12,.7);border-color:rgba(120,175,220,.12)}
+.msg{background:rgba(20,39,61,.24);color:#c5d8e9}
+.msg.user{color:#a8d9ff;background:rgba(30,85,130,.16)}
+.msg.jarvis{color:#b6ddcf;background:rgba(30,85,95,.12)}
+.metric{border-bottom-color:rgba(140,180,220,.08)}
+.pill{color:#a9d9c8;border-color:rgba(130,210,180,.2)}
+#holo{transition:filter .3s ease}
+body.jarvis-speaking #holo{filter:drop-shadow(0 0 14px rgba(150,210,255,.68)) drop-shadow(0 0 25px rgba(70,140,220,.28))}
+body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
+@media(max-width:390px){.hologram-wrap{height:255px}}
+
 </style>
 </head>
 <body>
@@ -322,7 +354,7 @@ function startVoice(){
  try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
 }
 async function askAI(promptText){
- const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.1-flash-lite';
+ const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
  if(aiController)aiController.abort();
  const controller=new AbortController();aiController=controller;const current=++requestNumber;
@@ -434,7 +466,7 @@ window.addEventListener('offline',()=>$('network').textContent='Sem conexão');
 if(navigator.getBattery){
  navigator.getBattery().then(b=>{const update=()=>$('battery').textContent=Math.round(b.level*100)+'%'+(b.charging?' • carregando':'');update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update)}).catch(()=>$('battery').textContent='Indisponível');
 }else{$('battery').textContent='Não suportado'}
-const savedModel=localStorage.getItem('jarvis_model');if(!savedModel||savedModel==='gemini-3.5-flash')localStorage.setItem('jarvis_model','gemini-3.1-flash-lite');$('model').value=localStorage.getItem('jarvis_model')||'gemini-3.1-flash-lite';
+const savedModel=localStorage.getItem('jarvis_model');if(!savedModel)localStorage.setItem('jarvis_model','gemini-3.5-flash');$('model').value=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
 </script>
 </body>
 </html>
