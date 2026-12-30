@@ -526,7 +526,7 @@ body.computer-mode .computer-feed{display:none!important}
   <div class="computer-side"><div class="panel computer-panel helmet-analysis-panel"><div class="computer-panel-title"><span>OBJECT RECOGNITION</span><span id="computerVisionCount">0 DETECTADOS</span></div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando análise da câmera.</div></div>
   <div class="panel computer-panel"><div class="computer-panel-title"><span>VISUAL INTELLIGENCE FEED</span><span>● LIVE</span></div><div id="computerNews" class="computer-news"><div class="computer-empty">Carregando imagens de notícias...</div></div></div><div class="panel computer-panel computer-system"><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div></div>
  </div>
- <div class="computer-bottom"><div class="computer-actions"><button class="btn primary" id="computerVisionStart" onclick="startComputerVision()">◉ ATIVAR CÂMERA</button><button class="btn" id="computerVisionAnalyze" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR AGORA</button><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn" id="computerVisionStop" onclick="stopComputerVision()" disabled>DESLIGAR CÂMERA</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
+ <div class="computer-bottom"><div class="computer-actions"><button class="btn primary" id="computerVisionToggle" onclick="toggleComputerVision()">◉ LIGAR CÂMERA</button><button class="btn" id="computerVisionAnalyze" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR AGORA</button><button class="btn" id="computerVisionAuto" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn" id="computerVisionStop" onclick="stopComputerVision()" disabled>DESLIGAR CÂMERA</button><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
 </section>
 
 <section id="apps" class="hidden">
@@ -1405,8 +1405,8 @@ async function startComputerVision(){
  if(computerVisionStream||computerVisionBusy)return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige uma página segura HTTPS e suporte do navegador. Abra pelo GitHub Pages.');return}
  computerVisionBusy=true;
- const startButton=$('computerVisionStart'),placeholder=$('computerVisionPlaceholder'),video=$('computerVisionVideo'),panel=$('helmetCameraPanel');
- if(startButton)startButton.disabled=true;
+ const toggleButton=$('computerVisionToggle'),placeholder=$('computerVisionPlaceholder'),video=$('computerVisionVideo'),panel=$('helmetCameraPanel');
+ if(toggleButton){toggleButton.disabled=true;toggleButton.textContent='◉ LIGANDO CÂMERA...'}
  if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';
  let stream=null;
  try{
@@ -1432,8 +1432,8 @@ async function startComputerVision(){
    video.onerror=()=>{clearTimeout(timer);reject(new Error('O navegador não conseguiu exibir o vídeo da câmera.'))};
   });
   await video.play();
-  if(startButton)startButton.disabled=true;
-  $('computerVisionAnalyze').disabled=false;$('computerVisionStop').disabled=false;
+  if(toggleButton){toggleButton.disabled=false;toggleButton.textContent='◉ DESLIGAR CÂMERA'}
+  $('computerVisionAnalyze').disabled=false;
   if(placeholder)placeholder.textContent='CÂMERA ATIVA';
   setComputerVisionState('OPTICAL SENSOR / ONLINE');
   const key=localStorage.getItem('jarvis_key');
@@ -1453,14 +1453,15 @@ async function startComputerVision(){
   reply(msg);
  }finally{
   computerVisionBusy=false;
-  if(!computerVisionStream&&startButton)startButton.disabled=false;
+  if(!computerVisionStream&&toggleButton){toggleButton.disabled=false;toggleButton.textContent='◉ LIGAR CÂMERA'}
  }
 }
+function toggleComputerVision(){if(computerVisionStream){stopComputerVision();reply('Câmera desligada.')}else{startComputerVision()}}
 function stopComputerVision(){
  computerVisionAuto=false;clearTimeout(computerVisionTimer);computerVisionTimer=null;
  if(computerVisionStream)computerVisionStream.getTracks().forEach(t=>t.stop());computerVisionStream=null;
  const video=$('computerVisionVideo');if(video){video.pause();video.srcObject=null}
- $('helmetCameraPanel')?.classList.remove('live');$('computerVisionStart').disabled=false;$('computerVisionAnalyze').disabled=true;$('computerVisionStop').disabled=true;
+ $('helmetCameraPanel')?.classList.remove('live');if($('computerVisionToggle')){$('computerVisionToggle').disabled=false;$('computerVisionToggle').textContent='◉ LIGAR CÂMERA'}$('computerVisionAnalyze').disabled=true;
  $('computerVisionAuto').textContent='AUTO: OFF';setComputerVisionState('OPTICAL SENSOR / STANDBY');
  if($('computerVisionPlaceholder'))$('computerVisionPlaceholder').innerHTML='VISUAL SENSOR OFFLINE<br><small>ATIVE A CÂMERA PARA INICIAR A VISÃO J.A.R.V.I.S.</small>';
 }
