@@ -926,6 +926,46 @@ function voiceSearch(base,q,label){q=(q||'').trim();if(!q){pendingVoiceTask={typ
 function askNext(task,promptText){pendingVoiceTask=task;reply(promptText)}
 function durationFrom(t){const m=t.match(/(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b/i);if(!m)return 0;const n=Number(m[1].replace(',','.')),u=m[2].toLowerCase();return Math.round(n*(u.startsWith('h')?3600:u.startsWith('m')?60:1))}
 function startVoiceTimer(n){if(!n||n<1||n>86400){reply('Diga um tempo entre um segundo e vinte e quatro horas.');return}clearTimeout(timerId);timerId=setTimeout(()=>{timerId=null;reply('Atenção. Seu temporizador terminou.');},n*1000);reply('Temporizador iniciado para '+n+' segundos.')}
+
+/* Memória e lembretes locais: os dados ficam apenas neste navegador. */
+function getJarvisMemory(){try{return JSON.parse(localStorage.getItem('jarvis_memory')||'[]')}catch{return []}}
+function rememberJarvis(text){
+ const value=String(text||'').trim().replace(/^(que|isso|sobre mim)\s+/i,'');
+ if(!value){reply('O que deseja que eu guarde na memória local?');return}
+ const items=getJarvisMemory();items.push({text:value,date:new Date().toLocaleDateString('pt-BR')});
+ localStorage.setItem('jarvis_memory',JSON.stringify(items.slice(-40)));
+ reply('Informação salva na memória deste navegador.');
+}
+function recallJarvis(){
+ const items=getJarvisMemory();
+ reply(items.length?'Na minha memória local: '+items.slice(-8).map((x,i)=>(i+1)+'. '+x.text).join('; '):'Ainda não há informações na minha memória local.');
+}
+function clearJarvisMemory(){localStorage.removeItem('jarvis_memory');reply('A memória local do JARVIS foi limpa.')}
+function getJarvisReminders(){try{return JSON.parse(localStorage.getItem('jarvis_reminders')||'[]')}catch{return []}}
+function saveJarvisReminder(task,seconds){
+ const text=String(task||'').trim(),delay=Number(seconds);
+ if(!text||!Number.isFinite(delay)||delay<1||delay>604800){reply('Informe um lembrete e um prazo de até sete dias.');return}
+ const all=getJarvisReminders();all.push({text,dueAt:Date.now()+delay*1000});
+ localStorage.setItem('jarvis_reminders',JSON.stringify(all));
+ reply('Lembrete criado: '+text+'. Vou avisar em '+delay+' segundos, enquanto o JARVIS estiver aberto.');
+}
+function checkJarvisReminders(){
+ const all=getJarvisReminders(),now=Date.now(),due=all.filter(x=>x.dueAt<=now),future=all.filter(x=>x.dueAt>now);
+ if(due.length){localStorage.setItem('jarvis_reminders',JSON.stringify(future));due.forEach(x=>reply('Lembrete: '+x.text));}
+}
+function listJarvisReminders(){
+ const all=getJarvisReminders();
+ reply(all.length?'Lembretes pendentes: '+all.map((x,i)=>{const left=Math.max(0,Math.ceil((x.dueAt-Date.now())/60000));return (i+1)+'. '+x.text+' em '+left+' minutos'}).join('; '):'Não há lembretes pendentes.');
+}
+function clearJarvisReminders(){localStorage.removeItem('jarvis_reminders');reply('Todos os lembretes locais foram apagados.')}
+function createReminderFromText(value){
+ const m=String(value||'').match(/(.+?)\s+(?:em|daqui a)\s+(\d+(?:[.,]\d+)?\s*(?:segundos?|seg|minutos?|min|horas?|h))/i);
+ if(!m){reply('Não identifiquei o prazo. Diga, por exemplo: beber água em dez minutos.');return}
+ const seconds=durationFrom(m[2].replace(/,/g,'.'));
+ if(!seconds){reply('Não entendi o prazo do lembrete.');return}
+ saveJarvisReminder(m[1].trim(),seconds);
+}
+
 function addVoiceNote(t){t=(t||'').trim();if(!t){askNext({type:'note'},'O que devo anotar?');return}const a=getNotes();a.push({text:t,date:new Date().toLocaleString('pt-BR')});localStorage.setItem('jarvis_notes',JSON.stringify(a));reply('Anotação salva: '+t)}
 function worldClockByName(city){const z={'curitiba':'America/Sao_Paulo','são paulo':'America/Sao_Paulo','nova york':'America/New_York','londres':'Europe/London','tóquio':'Asia/Tokyo','lisboa':'Europe/Lisbon','paris':'Europe/Paris','dubai':'Asia/Dubai','sydney':'Australia/Sydney'};try{reply('Horário em '+city+': '+new Date().toLocaleString('pt-BR',{timeZone:z[(city||'').toLowerCase()]||city})+'.')}catch{reply('Não reconheci esse fuso horário. Tente Londres, Nova York ou Tóquio.')}}
 function showStatus(){reply('Diagnóstico. Bateria: '+$('battery').textContent+'. Conexão: '+$('network').textContent+'. Modo gamer '+(gamer?'ativado':'desativado')+'. Modo foco '+(focusMode?'ativado':'desativado')+'.')}
@@ -971,8 +1011,8 @@ function safeMath(raw){
  }catch{return null}
 }
 function unitConvertVoice(raw){const m=raw.match(/([0-9]+(?:[.,][0-9]+)?)\s*(km|m|cm|mm|kg|g|c|f)\b/i);if(!m){reply('Diga o valor e a unidade, por exemplo: dez quilômetros.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase(),map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};reply(v+' '+u+' equivalem a '+map[u]+'.')}
-function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, buscar músicas, consultar notícias e clima, criar notas, temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma, procurar webcams públicas e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; temporizador de cinco minutos; exploda as peças; abra a visão global.')}
-function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
+function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, buscar músicas, consultar notícias e clima, criar notas, lembretes e memória local, temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma, procurar webcams públicas e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; lembre que prefiro respostas curtas; o que você lembra de mim; me lembre de beber água em dez minutos; listar lembretes; temporizador de cinco minutos; exploda as peças; abra a visão global. Os lembretes avisam enquanto o JARVIS estiver aberto.')}
+function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='reminder'){createReminderFromText(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
 function sendCommand(spokenText){
  const cmd=(spokenText||$('command')?.value||'').trim();if(!cmd)return;if($('command'))$('command').value='';message(cmd,'user');
  const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^jarvis\s+/,'').trim();
@@ -981,6 +1021,14 @@ function sendCommand(spokenText){
  if(has('sair do modo computador','fechar computador','voltar para central')){exitComputer();reply('Voltando para a central.');return}
 
  if(handlePendingVoice(cmd))return;
+ if(has('memorize que','guarde que','lembre que','salve na memoria')){rememberJarvis(cmd.replace(/memorize que|guarde que|lembre que|salve na memoria/ig,'').trim());return}
+ if(has('o que voce lembra','o que esta na memoria','consultar memoria','minha memoria')){recallJarvis();return}
+ if(has('apagar memoria local','limpar memoria do jarvis','esquecer memoria')){clearJarvisMemory();return}
+ if(has('me lembre','crie lembrete','adicionar lembrete')){const value=cmd.replace(/^(jarvis[, ]*)?/i,'');createReminderFromText(value.replace(/^(me lembre de|crie lembrete para|adicionar lembrete para)\s*/i,''));return}
+ if(has('listar lembretes','meus lembretes','quais lembretes')){listJarvisReminders();return}
+ if(has('apagar lembretes','limpar lembretes','cancelar todos os lembretes')){clearJarvisReminders();return}
+ if(has('tela cheia','modo tela cheia','fullscreen')){if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(()=>reply('Modo tela cheia ativado.')).catch(()=>reply('O navegador bloqueou a tela cheia. Use o menu do Chrome ou um toque na tela.'))}else reply('Tela cheia não é suportada neste navegador.');return}
+ if(has('sair da tela cheia','fechar tela cheia')){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});reply('Saindo da tela cheia.');return}
  // 100 atalhos de voz organizados por categorias.
  if(has('parar de ouvir','desligar microfone','pausar microfone')){voiceListening=false;try{recognition&&recognition.stop()}catch{};reply('Microfone em espera.');return} // 1
  if(has('ajuda','o que voce faz','quais comandos','me fala o que voce pode fazer','o que voce pode fazer')){showHelp();return} // 2
@@ -1151,7 +1199,7 @@ if('speechSynthesis'in window){
  speechSynthesis.onvoiceschanged=populateVoiceChoices;
  setTimeout(populateVoiceChoices,700);
 }
-setInterval(updateClock,1000);updateClock();
+setInterval(updateClock,1000);setInterval(updateComputerMetrics,1000);setInterval(checkJarvisReminders,5000);updateClock();updateComputerMetrics();checkJarvisReminders();
 $('network').textContent=navigator.onLine?'Conectado':'Sem conexão';
 window.addEventListener('online',()=>$('network').textContent='Conectado');
 window.addEventListener('offline',()=>$('network').textContent='Sem conexão');
