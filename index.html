@@ -546,7 +546,8 @@ body.computer-mode .computer-actions{gap:5px!important}
 .vr-controls #computerVisionToggle{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:100%!important;max-width:520px;min-height:58px;margin:8px auto;z-index:10;white-space:normal!important}
 .vr-controls #computerVisionToggle.camera-active{background:linear-gradient(135deg,#7b2633,#40121d)!important;color:#fff!important}
 .vr-controls #computerVisionToggle:disabled{opacity:.7!important}
-</style><style id="vr-central-hologram">
+</style><style id="vr-extra-controls">.vr-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 0}.vr-controls .btn{flex:1 1 145px;min-height:46px}.vr-controls .btn:disabled{opacity:.45;cursor:not-allowed}</style>
+<style id="vr-central-hologram">
 .vr-camera{display:grid;place-items:center}
 .vr-hologram-trigger{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(150px,43vw,218px);height:clamp(150px,43vw,218px);padding:0;border:0;border-radius:50%;background:transparent;color:#c9f5ff;display:grid;place-items:center;cursor:pointer;appearance:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 16px rgba(55,190,255,.5));transition:opacity .25s,transform .25s}
 .vr-hologram-trigger:focus-visible{outline:2px solid #a9f0ff;outline-offset:8px}
@@ -626,7 +627,7 @@ body.computer-mode .computer-actions{gap:5px!important}
   <button class="vr-hologram-trigger" id="computerVisionToggle" type="button" onclick="toggleComputerVision()" aria-label="Ativar câmera e rastreamento"><span class="vr-holo-orbit vr-holo-orbit-a"></span><span class="vr-holo-orbit vr-holo-orbit-b"></span><span class="vr-holo-core"><span class="vr-holo-lens">◉</span><span class="vr-holo-label" id="computerOrbCameraLabel">INICIAR VISÃO</span></span><span class="vr-holo-caption">J.A.R.V.I.S. / VISUAL SENSOR</span></button>
   <button class="btn primary vision-search-btn" id="computerVisionAnalyze" type="button" onclick="analyzeComputerVision()" disabled>⌕ PESQUISAR O QUE ESTOU VENDO</button>
  </div></div>
- <div class="vr-controls"><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
+ <div class="vr-controls"><button class="btn primary" id="vrCameraControl" type="button" onclick="toggleComputerVision()">◉ LIGAR CÂMERA</button><button class="btn" id="vrAnalyzeControl" type="button" onclick="analyzeComputerVision()" disabled>⌕ ANALISAR IMAGEM</button><button class="btn" id="computerVisionAuto" type="button" onclick="toggleComputerVisionAuto()">AUTO: OFF</button><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
  <div class="vr-info-grid"><div class="panel vr-info"><h2>RASTREAMENTO DE MÃOS</h2><p id="vrGestureInfo" class="sub">Ative a câmera para detectar suas mãos e acompanhar os movimentos.</p></div><div class="panel vr-info"><h2>ANÁLISE VISUAL</h2><div id="computerVisionCount" class="vr-count">0 OBJETOS</div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando a câmera e uma pesquisa.</div></div></div>
 </section>
 
@@ -996,7 +997,7 @@ function renderComputerCard(title,body,imageUrl){
  content.append(tag,h,p);card.appendChild(content);feed.prepend(card);
  while(feed.children.length>12)feed.lastElementChild.remove();
 }
-function reply(text){lastJarvisReply=String(text);message(text);if(!$('computer')?.classList.contains('hidden')){ $('computerResponse').textContent=String(text);$('computerStatus').textContent='RESPOSTA GERADA';renderComputerCard('RESPOSTA DO ASSISTENTE',text)}say(text)}
+function reply(text){lastJarvisReply=String(text);message(text);const vr=$('computer');if(vr&&!vr.classList.contains('hidden')){const response=$('computerResponse');if(response)response.textContent=String(text);const status=$('computerStatus');if(status)status.textContent='RESPOSTA GERADA';if(typeof renderComputerCard==='function'&&$('computerFeed'))renderComputerCard('RESPOSTA DO ASSISTENTE',text)}say(text)}
 function clearChat(){$('chat').innerHTML='';localStorage.removeItem('jarvis_history')}
 function openApp(app){
  const urls={spotify:'https://open.spotify.com/',youtube:'https://youtube.com/',whatsapp:'https://wa.me/',instagram:'https://instagram.com/',google:'https://google.com/',maps:'https://maps.google.com/',discord:'https://discord.com/app',github:'https://github.com/'};
@@ -1534,13 +1535,13 @@ async function startVRHandTracking(video,token){
  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');if(token!==computerVisionGeneration||!computerVisionStream)return;
  vrHandLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker_lite/float16/1/hand_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2});
  if(token!==computerVisionGeneration||!computerVisionStream){vrHandLandmarker?.close?.();vrHandLandmarker=null;return}
- $('vrGestureInfo').textContent='Rastreamento ativo. Mostre uma ou as duas mãos para a câmera.';$('computerListening').textContent='RASTREAMENTO DE MÃOS ATIVO';processVRHands(video,token);
- }catch(e){if(token===computerVisionGeneration&&computerVisionStream){$('vrGestureInfo').textContent='Câmera ativa, mas o rastreador não carregou. Verifique a conexão e tente novamente.';$('computerListening').textContent='RASTREAMENTO INDISPONÍVEL'}}
+ const gesture=$('vrGestureInfo');if(gesture)gesture.textContent='Rastreamento ativo. Mostre uma ou as duas mãos para a câmera.';const listening=$('computerListening');if(listening)listening.textContent='RASTREAMENTO DE MÃOS ATIVO';processVRHands(video,token);
+ }catch(e){if(token===computerVisionGeneration&&computerVisionStream){const gesture=$('vrGestureInfo');if(gesture)gesture.textContent='Câmera ativa, mas o rastreador não carregou. Verifique a conexão e tente novamente.';const listening=$('computerListening');if(listening)listening.textContent='RASTREAMENTO INDISPONÍVEL'}}
 }
 function processVRHands(video,token){
  if(token!==computerVisionGeneration||!computerVisionStream||!vrHandLandmarker)return;const canvas=$('vrHandCanvas'),ctx=canvas?.getContext('2d');
  if(ctx&&video.readyState>=2&&video.currentTime!==vrLastVideoTime&&performance.now()-vrLastDetectAt>=80){vrLastVideoTime=video.currentTime;vrLastDetectAt=performance.now();const w=video.videoWidth||640,h=video.videoHeight||480;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);
- try{const hands=vrHandLandmarker.detectForVideo(video,performance.now()).landmarks||[];$('vrHandCount').textContent=hands.length+' '+(hands.length===1?'MÃO':'MÃOS');
+ try{const hands=vrHandLandmarker.detectForVideo(video,performance.now()).landmarks||[];const handCount=$('vrHandCount');if(handCount)handCount.textContent=hands.length+' '+(hands.length===1?'MÃO':'MÃOS');
  hands.forEach(hand=>{ctx.strokeStyle='#63e6ff';ctx.fillStyle='#d9fbff';ctx.lineWidth=Math.max(2,w/320);for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){ctx.beginPath();chain.forEach((id,i)=>{const p=hand[id];i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h)});ctx.stroke()}hand.forEach(p=>{ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(2,w/150),0,Math.PI*2);ctx.fill()})});
  $('vrGestureInfo').textContent=hands.length===2?'Duas mãos detectadas. Rastreamento espacial funcionando.':hands.length===1?'Uma mão detectada. Os pontos acompanham seus movimentos.':'Aponte uma ou as duas mãos para a câmera.';
  }catch{}}
@@ -1631,8 +1632,8 @@ function runJarvisDiagnostics(silent=false){
  if(!localStorage.getItem('jarvis_key'))issues.push('Chave Gemini não configurada: visão por IA e agentes ficam indisponíveis.');
  // Reparos seguros de estado da interface; não altera arquivos-fonte nem permissões do aparelho.
  const video=$('computerVisionVideo');if(video){video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');}
- const analyze=$('computerVisionAnalyze');if(analyze)analyze.disabled=!!!computerVisionStream||computerVisionAnalyzing;
- const cam=$('computerVisionToggle');if(cam){cam.setAttribute('aria-pressed',computerVisionStream?'true':'false');cam.disabled=!!computerVisionStarting;}
+ const analyze=$('computerVisionAnalyze');if(analyze)analyze.disabled=!computerVisionStream||computerVisionAnalyzing;const analyzeControl=$('vrAnalyzeControl');if(analyzeControl)analyzeControl.disabled=!computerVisionStream||computerVisionAnalyzing;
+ const cam=$('computerVisionToggle');if(cam){cam.setAttribute('aria-pressed',computerVisionStream?'true':'false');cam.disabled=!!computerVisionStarting;}const control=$('vrCameraControl');if(control){control.textContent=computerVisionStarting?'CONECTANDO...':computerVisionStream?'◉ DESLIGAR CÂMERA':'◉ LIGAR CÂMERA';control.disabled=!!computerVisionStarting;}
  const status=issues.length?'ATENÇÃO · '+issues.length+' PONTO(S)':'SISTEMA ÍNTEGRO · VERIFICAÇÕES LOCAIS OK';
  const report=[status,'',...(issues.length?issues.map((x,i)=>(i+1)+'. '+x):['Estrutura VR: OK','Controles de câmera: OK','Funções principais: OK','IDs da interface: OK']),'', 'Câmera: '+(computerVisionStream?'ATIVA':'DESLIGADA'), 'Rastreamento: '+(vrHandLandmarker?'ATIVO':'INATIVO'), 'HTTPS: '+(window.isSecureContext?'SIM':'NÃO'), 'Conexão: '+(navigator.onLine?'ONLINE':'OFFLINE'), 'Chave Gemini: '+(localStorage.getItem('jarvis_key')?'CONFIGURADA':'NÃO CONFIGURADA'), '', 'Reparos automáticos: apenas estado e acessibilidade da interface. Correções de código-fonte exigem uma nova atualização publicada.'].join('\n');
  if(!silent){if($('jarvisAuditStatus'))$('jarvisAuditStatus').textContent=status;if($('jarvisAuditReport'))$('jarvisAuditReport').textContent=report;}
