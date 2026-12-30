@@ -1021,7 +1021,7 @@ function sendCommand(spokenText){
  if(has('sair do modo computador','fechar computador','voltar para central')){exitComputer();reply('Voltando para a central.');return}
 
  if(handlePendingVoice(cmd))return;
- if(has('memorize que','guarde que','lembre que','salve na memoria')){rememberJarvis(cmd.replace(/memorize que|guarde que|lembre que|salve na memoria/ig,'').trim());return}
+ if(has('memorize que','guarde que','lembre que','salve na memoria')){rememberJarvis(cmd.replace(/memorize que|guarde que|lembre que|salve na mem[oó]ria/ig,'').trim());return}
  if(has('o que voce lembra','o que esta na memoria','consultar memoria','minha memoria')){recallJarvis();return}
  if(has('apagar memoria local','limpar memoria do jarvis','esquecer memoria')){clearJarvisMemory();return}
  if(has('me lembre','crie lembrete','adicionar lembrete')){const value=cmd.replace(/^(jarvis[, ]*)?/i,'');createReminderFromText(value.replace(/^(me lembre de|crie lembrete para|adicionar lembrete para)\s*/i,''));return}
