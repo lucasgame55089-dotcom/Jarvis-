@@ -924,7 +924,7 @@ let lastJarvisReply='Sistemas online.',pendingVoiceTask=null,pomodoroActive=fals
 function voiceOpen(url,label){window.open(url,'_blank','noopener');reply('Abrindo '+label+'.')}
 function voiceSearch(base,q,label){q=(q||'').trim();if(!q){pendingVoiceTask={type:'search',base,label};reply('O que devo pesquisar?');return}voiceOpen(base+encodeURIComponent(q),label+' para '+q)}
 function askNext(task,promptText){pendingVoiceTask=task;reply(promptText)}
-function durationFrom(t){const m=t.match(/(\d+(?:[.,]\d+)?)\s*(segundos?|seg|minutos?|min|horas?|h)\b/i);if(!m)return 0;const n=Number(m[1].replace(',','.')),u=m[2].toLowerCase();return Math.round(n*(u.startsWith('h')?3600:u.startsWith('m')?60:1))}
+function durationFrom(t){const words={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,meia:30};const normalized=String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const m=normalized.match(/(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|meia)\s*(segundos?|seg|minutos?|min|horas?|h)\b/i);if(!m)return 0;const raw=m[1],n=Number.isFinite(Number(raw.replace(',','.')))?Number(raw.replace(',','.')):(words[raw]||0),u=m[2].toLowerCase();return Math.round(n*(u.startsWith('h')?3600:u.startsWith('m')?60:1))}
 function startVoiceTimer(n){if(!n||n<1||n>86400){reply('Diga um tempo entre um segundo e vinte e quatro horas.');return}clearTimeout(timerId);timerId=setTimeout(()=>{timerId=null;reply('Atenção. Seu temporizador terminou.');},n*1000);reply('Temporizador iniciado para '+n+' segundos.')}
 
 /* Memória e lembretes locais: os dados ficam apenas neste navegador. */
@@ -959,7 +959,7 @@ function listJarvisReminders(){
 }
 function clearJarvisReminders(){localStorage.removeItem('jarvis_reminders');reply('Todos os lembretes locais foram apagados.')}
 function createReminderFromText(value){
- const m=String(value||'').match(/(.+?)\s+(?:em|daqui a)\s+(\d+(?:[.,]\d+)?\s*(?:segundos?|seg|minutos?|min|horas?|h))/i);
+ const m=String(value||'').match(/(.+?)\s+(?:em|daqui a)\s+((?:\d+(?:[.,]\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|meia)\s*(?:segundos?|seg|minutos?|min|horas?|h))/i);
  if(!m){reply('Não identifiquei o prazo. Diga, por exemplo: beber água em dez minutos.');return}
  const seconds=durationFrom(m[2].replace(/,/g,'.'));
  if(!seconds){reply('Não entendi o prazo do lembrete.');return}
