@@ -542,6 +542,10 @@ body.computer-mode .computer-actions{gap:5px!important}
 .vr-camera.live .vr-camera-start{display:none}
 .vr-camera:not(.live) .vision-search-btn{display:none}
 .vr-camera.live .vision-search-btn{display:flex;align-items:center;justify-content:center}
+<style id="vr-camera-button-visibility-fix">
+.vr-controls #computerVisionToggle{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:100%!important;max-width:520px;min-height:58px;margin:8px auto;z-index:10;white-space:normal!important}
+.vr-controls #computerVisionToggle.camera-active{background:linear-gradient(135deg,#7b2633,#40121d)!important;color:#fff!important}
+.vr-controls #computerVisionToggle:disabled{opacity:.7!important}
 </style></head>
 <body>
 <header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA ONLINE</div></header>
@@ -592,10 +596,9 @@ body.computer-mode .computer-actions{gap:5px!important}
   <video id="computerVisionVideo" autoplay playsinline muted></video><canvas id="vrHandCanvas"></canvas><div class="vr-reticle"></div>
   <div class="vr-camera-top"><span id="computerVisionState">SENSOR ÓPTICO / OFFLINE</span><span id="vrHandCount">0 MÃOS</span></div>
   <div class="helmet-camera-placeholder" id="computerVisionPlaceholder">VISÃO J.A.R.V.I.S. DESATIVADA<br><small>ATIVE A CÂMERA PARA COMEÇAR</small></div>
-  <button class="btn primary vr-camera-start" id="computerVisionToggle" type="button" onclick="toggleComputerVision()">◉ ATIVAR CÂMERA E RASTREAMENTO</button>
   <button class="btn primary vision-search-btn" id="computerVisionAnalyze" type="button" onclick="analyzeComputerVision()" disabled>⌕ PESQUISAR O QUE ESTOU VENDO</button>
  </div></div>
- <div class="vr-controls"><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
+ <div class="vr-controls"><button class="btn primary vr-camera-start" id="computerVisionToggle" type="button" onclick="toggleComputerVision()">◉ ATIVAR CÂMERA E RASTREAMENTO</button><button class="btn" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="exitComputer()">SAIR DO MODO VR</button></div>
  <div class="vr-info-grid"><div class="panel vr-info"><h2>RASTREAMENTO DE MÃOS</h2><p id="vrGestureInfo" class="sub">Ative a câmera para detectar suas mãos e acompanhar os movimentos.</p></div><div class="panel vr-info"><h2>ANÁLISE VISUAL</h2><div id="computerVisionCount" class="vr-count">0 OBJETOS</div><div id="computerVisionResults" class="helmet-analysis-results">Aguardando a câmera e uma pesquisa.</div></div></div>
 </section>
 
