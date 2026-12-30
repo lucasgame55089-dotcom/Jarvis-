@@ -166,8 +166,8 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 #holo3d .grid .btn{min-height:48px}
 
 /* Operação por voz: apenas o microfone e os ajustes permanecem clicáveis. */
-nav button:not([data-page="settings"]){display:none!important}
-nav{justify-content:flex-end}
+nav{display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important;overflow:visible!important}
+nav button{display:inline-flex!important;flex:1 1 29%!important;justify-content:center!important;min-width:0!important}
 .btn:not(.mic){display:none!important}
 #settings .btn.primary{display:inline-flex!important}
 #settings .btn:not(.primary),#settings select{display:none!important}
@@ -176,6 +176,9 @@ nav{justify-content:flex-end}
 body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{animation:none!important;transition:none!important}
 body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 
+.quick-nav{display:flex;gap:8px;margin:-4px 0 14px;position:relative;z-index:7}
+.quick-nav .btn{display:inline-flex!important;flex:1;justify-content:center;padding:10px 8px;font-size:10px}
+@media(max-width:390px){.quick-nav{gap:5px}.quick-nav .btn{font-size:9px;padding:10px 5px}nav button{font-size:9px!important}}
 </style>
 </head>
 <body>
@@ -189,6 +192,12 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 <button data-page="holo3d" onclick="showPage('holo3d',this)">HOLOGRAMA 3D</button>
 <button data-page="settings" onclick="showPage('settings',this)">AJUSTES</button>
 </nav>
+<div class="quick-nav">
+ <button class="btn" onclick="goHome()">⌂ INÍCIO</button>
+ <button class="btn" onclick="goBack()">← VOLTAR</button>
+ <button class="btn" onclick="openSettings()">⚙ AJUSTES</button>
+</div>
+
 
 <section id="home">
 <div class="panel hero">
@@ -645,7 +654,7 @@ async function askAI(promptText){
    if(e.httpStatus===401)msg='A chave da API Gemini parece inválida ou expirada. Confira a chave no Google AI Studio.';
    if(e.httpStatus===403)msg='A chave não tem permissão para usar esse modelo ou o projeto está restrito. Confira as permissões no Google AI Studio.';
    if(e.httpStatus===404)msg='Esse modelo não foi encontrado ou não está disponível para sua chave. Na aba Ajustes, tente gemini-2.5-flash.';
-   if(e.httpStatus===429)msg='O limite de requisições do Gemini foi atingido. Aguarde um pouco e tente novamente.';
+   if(e.httpStatus===429)msg='O Gemini atingiu a cota ou limite de uso da chave. Isso não é um erro da interface. Aguarde a renovação da cota ou confira os limites do projeto no Google AI Studio. Enquanto isso, os comandos locais continuam disponíveis.';
    if([500,502,503,504].includes(e.httpStatus))msg='Os servidores do Gemini estão temporariamente sobrecarregados ou indisponíveis. O JARVIS já tentou novamente automaticamente. Espere um instante e tente outra vez.';
    reply(msg);
   }
@@ -698,6 +707,9 @@ function startVoiceTimer(n){if(!n||n<1||n>86400){reply('Diga um tempo entre um s
 function addVoiceNote(t){t=(t||'').trim();if(!t){askNext({type:'note'},'O que devo anotar?');return}const a=getNotes();a.push({text:t,date:new Date().toLocaleString('pt-BR')});localStorage.setItem('jarvis_notes',JSON.stringify(a));reply('Anotação salva: '+t)}
 function worldClockByName(city){const z={'curitiba':'America/Sao_Paulo','são paulo':'America/Sao_Paulo','nova york':'America/New_York','londres':'Europe/London','tóquio':'Asia/Tokyo','lisboa':'Europe/Lisbon','paris':'Europe/Paris','dubai':'Asia/Dubai','sydney':'Australia/Sydney'};try{reply('Horário em '+city+': '+new Date().toLocaleString('pt-BR',{timeZone:z[(city||'').toLowerCase()]||city})+'.')}catch{reply('Não reconheci esse fuso horário. Tente Londres, Nova York ou Tóquio.')}}
 function showStatus(){reply('Diagnóstico. Bateria: '+$('battery').textContent+'. Conexão: '+$('network').textContent+'. Modo gamer '+(gamer?'ativado':'desativado')+'. Modo foco '+(focusMode?'ativado':'desativado')+'.')}
+function goHome(){showPage('home',document.querySelector('nav button[data-page="home"]'));reply('Voltando para a central.')}
+function openSettings(){showPage('settings',document.querySelector('nav button[data-page="settings"]'));reply('Abrindo ajustes.')}
+function goBack(){const pages=['home','apps','tools','vision','holo3d','settings'];const current=pages.find(p=>!$(p).classList.contains('hidden'));if(current&&current!=='home'){goHome();return}goHome()}
 function setPageVoice(page){showPage(page,document.querySelector('nav button[data-page="settings"]'));reply('Abrindo '+({home:'central',apps:'aplicativos',tools:'ferramentas',vision:'visão global',holo3d:'holograma 3D',settings:'ajustes'}[page]||page)+'.')}
 function safeMath(t){let x=t.toLowerCase().replace(/quanto é|calcule|calcular|resultado de|por favor/g,'').replace(/mais/g,'+').replace(/menos/g,'-').replace(/vezes|multiplicado por/g,'*').replace(/dividido por/g,'/').replace(/vírgula/g,'.').replace(/,/g,'.').replace(/[^0-9+*/().%\-\s]/g,'').trim();if(!x)return null;try{const a=x.match(/\d+(?:\.\d+)?|[()+*/%\-]/g)||[];let i=0;function f(){const t=a[i++];if(t==='('){const v=e();if(a[i++]!==')')throw Error();return v}if(t==='-')return-f();const n=Number(t);if(!Number.isFinite(n))throw Error();return n}function m(){let v=f();while(['*','/','%'].includes(a[i])){const o=a[i++],n=f();v=o==='*'?v*n:o==='/'?v/n:v%n}return v}function e(){let v=m();while(['+','-'].includes(a[i])){const o=a[i++],n=m();v=o==='+'?v+n:v-n}return v}const v=e();return i===a.length&&Number.isFinite(v)?v:null}catch{return null}}
 function unitConvertVoice(raw){const m=raw.match(/([0-9]+(?:[.,][0-9]+)?)\s*(km|m|cm|mm|kg|g|c|f)\b/i);if(!m){reply('Diga o valor e a unidade, por exemplo: dez quilômetros.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase(),map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};reply(v+' '+u+' equivalem a '+map[u]+'.')}
@@ -710,7 +722,7 @@ function sendCommand(spokenText){
  if(handlePendingVoice(cmd))return;
  // 100 atalhos de voz organizados por categorias.
  if(has('parar de ouvir','desligar microfone','pausar microfone')){voiceListening=false;try{recognition&&recognition.stop()}catch{};reply('Microfone em espera.');return} // 1
- if(has('ajuda','o que voce faz','quais comandos')){showHelp();return} // 2
+ if(has('ajuda','o que voce faz','quais comandos','me fala o que voce pode fazer','o que voce pode fazer')){showHelp();return} // 2
  if(has('spotify','tocar musica','procure musica','buscar musica')){const q=cmd.replace(/spotify|tocar musica|procure musica|buscar musica|por favor/ig,'').trim();if(q){$('music').value=q;playSpotify()}else voiceOpen('https://open.spotify.com/','Spotify');return} // 3
  if(has('abrir youtube')){voiceOpen('https://youtube.com/','YouTube');return} // 4
  if(has('pesquisar no youtube','buscar video')){voiceSearch('https://www.youtube.com/results?search_query=',cmd.replace(/pesquisar no youtube|buscar video/ig,''),'YouTube');return} // 5
