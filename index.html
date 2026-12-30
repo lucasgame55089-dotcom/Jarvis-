@@ -1,297 +1,265 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050b16">
-<title>J.A.R.V.I.S. AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030914">
+<title>J.A.R.V.I.S. — Mobile AI</title>
 <style>
+:root{--bg:#030914;--panel:rgba(8,25,43,.82);--line:rgba(52,190,255,.25);--cyan:#55dcff;--blue:#168bd2;--muted:#8ba9bb;--green:#76f0bd}
 *{box-sizing:border-box}
-body{margin:0;background:#050b16;color:#e8f7ff;font-family:Arial,sans-serif;min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #12334b;background:#071321;position:sticky;top:0;z-index:5}
-.logo{font-size:21px;font-weight:bold;letter-spacing:3px;color:#42d9ff}
-.status{font-size:11px;color:#55e6a5}
-main{max-width:900px;margin:auto;padding:18px}
-.panel{background:linear-gradient(145deg,#0b1d30,#071321);border:1px solid #16415b;border-radius:16px;padding:17px;margin-bottom:15px}
-h2{font-size:15px;color:#55dfff;letter-spacing:1px}
-.reactor{width:155px;height:155px;border-radius:50%;margin:12px auto 20px;border:3px solid #36cfff;box-shadow:0 0 20px #168bc9,inset 0 0 22px #168bc9;display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite}
-.reactor span{font-size:34px;color:#a8f1ff}
-@keyframes pulse{50%{box-shadow:0 0 38px #168bc9,inset 0 0 30px #168bc9}}
-.center{text-align:center}
-button,input{border:1px solid #1c5877;border-radius:10px;background:#0c2940;color:#e8f7ff;padding:12px;font-size:14px}
-button{cursor:pointer}
-button:active{transform:scale(.97)}
-.primary{background:#087ca7;border:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.grid button{min-height:55px}
-nav{display:flex;gap:8px;overflow:auto;margin-bottom:15px}
-nav button{white-space:nowrap}
-#chat{height:220px;overflow:auto;background:#04101c;padding:12px;border-radius:10px;font-size:14px}
-.msg{margin:9px 0;line-height:1.5}
-.user{color:#65dfff}
-.jarvis{color:#80e9ad}
-input{width:100%;margin:8px 0}
-.small{font-size:12px;color:#8baabb}
-.hidden{display:none}
-button{margin:3px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#0b2742 0,#061426 35%,var(--bg) 75%);color:#eaf8ff;font-family:Inter,Arial,sans-serif}
+button,input{font:inherit}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line);background:rgba(3,12,24,.88);position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+.brand{font-size:17px;letter-spacing:3px;font-weight:800;color:var(--cyan);text-shadow:0 0 14px #168bd2}
+.status{font-size:10px;letter-spacing:1px;color:var(--green)}
+main{width:min(760px,100%);margin:auto;padding:16px 14px 100px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}
+nav button,.btn{border:1px solid var(--line);background:#0a2035;color:#dff7ff;border-radius:12px;padding:11px 14px;font-size:12px;letter-spacing:.5px;white-space:nowrap}
+nav button.active,.btn.primary{background:linear-gradient(135deg,#087eaf,#07517d);border-color:#37caff;color:white}
+.panel{background:linear-gradient(145deg,rgba(10,31,52,.92),rgba(4,16,30,.92));border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 13px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.hero{text-align:center;padding:18px 13px 20px;overflow:hidden;position:relative}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.clock{font-size:14px;color:#b8d9e9;font-variant-numeric:tabular-nums}
+.core-wrap{height:230px;display:grid;place-items:center;position:relative}
+.core{width:166px;height:166px;border-radius:50%;position:relative;display:grid;place-items:center;border:1px solid rgba(84,221,255,.8);box-shadow:0 0 20px #087eb2,0 0 65px rgba(22,139,210,.38),inset 0 0 35px rgba(27,161,222,.28);animation:corePulse 3s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:-15px;border:1px dashed rgba(83,218,255,.65);animation:spin 16s linear infinite}
+.core:after{inset:-29px;border:1px solid rgba(83,218,255,.22);border-left-color:transparent;border-right-color:transparent;animation:spin 10s linear infinite reverse}
+.core-inner{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#3edaff 0,#0b679b 25%,#06203c 70%);box-shadow:inset 0 0 22px #6deaff,0 0 28px #1aa7e6;color:white;font-size:25px;font-weight:800;letter-spacing:2px}
+.orbit{position:absolute;width:220px;height:220px;border-radius:50%;border:1px solid rgba(50,174,232,.14);transform:rotateX(67deg);box-shadow:0 0 20px rgba(31,171,231,.13)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes corePulse{50%{box-shadow:0 0 35px #087eb2,0 0 85px rgba(22,139,210,.55),inset 0 0 45px rgba(27,161,222,.4)}}
+h2{font-size:12px;letter-spacing:1.8px;color:var(--cyan);margin:2px 0 13px}
+.sub{font-size:12px;color:var(--muted);line-height:1.5}
+.hero p{margin:8px 0 14px}
+.btn{cursor:pointer;margin:3px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.mic{min-width:190px;padding:14px 20px;border-radius:30px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid .btn{min-height:53px;white-space:normal}
+.row{display:flex;gap:8px;align-items:center}
+input{width:100%;min-width:0;padding:13px;border-radius:12px;border:1px solid var(--line);background:#041322;color:#effaff;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(85,220,255,.1)}
+.chat{height:230px;overflow:auto;background:rgba(1,9,18,.65);border:1px solid rgba(53,166,218,.13);border-radius:13px;padding:12px;font-size:13px}
+.msg{line-height:1.5;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{color:#74dfff}.jarvis{color:#91efc5}
+.hidden{display:none!important}
+.metric{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(90,170,205,.1);font-size:12px}
+.metric:last-child{border:0}
+.pill{font-size:10px;color:var(--green);border:1px solid rgba(118,240,189,.25);border-radius:20px;padding:5px 8px}
+.bottom-note{font-size:10px;color:#66869a;text-align:center;margin:15px 0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding-top:25px}.core-wrap{height:255px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">J.A.R.V.I.S.</div>
-<div class="status" id="status">● SISTEMA ONLINE</div>
-</header>
+<header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SISTEMA ONLINE</div></header>
 <main>
 <nav>
-<button onclick="showPage('home')">INÍCIO</button>
-<button onclick="showPage('apps')">APLICATIVOS</button>
-<button onclick="showPage('tools')">FERRAMENTAS</button>
-<button onclick="showPage('settings')">AJUSTES</button>
+<button class="active" data-page="home" onclick="showPage('home',this)">CENTRAL</button>
+<button data-page="apps" onclick="showPage('apps',this)">APLICATIVOS</button>
+<button data-page="tools" onclick="showPage('tools',this)">FERRAMENTAS</button>
+<button data-page="settings" onclick="showPage('settings',this)">AJUSTES</button>
 </nav>
+
 <section id="home">
-<div class="panel center">
-<div class="small" id="clock">00:00:00</div>
-<div class="reactor"><span>AI</span></div>
-<h2>ASSISTENTE PESSOAL</h2>
-<p id="greeting">Todos os sistemas funcionando.</p>
-<button class="primary" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
-<p class="small">Toque no botão e diga um comando.</p>
+<div class="panel hero">
+<div class="clock" id="clock">00:00:00</div>
+<div class="core-wrap"><div class="orbit"></div><div class="core"><div class="core-inner">J.AI</div></div></div>
+<div class="eyebrow">SISTEMA DE INTELIGÊNCIA PESSOAL</div>
+<p id="greeting" class="sub">Todos os sistemas em espera. Aguardando comando.</p>
+<button class="btn primary mic" onclick="startVoice()">🎙 FALAR COM JARVIS</button>
+<div class="sub">Toque para falar. O microfone depende do suporte e das permissões do navegador.</div>
 </div>
 <div class="panel">
-<h2>CONVERSA</h2>
-<div id="chat"><div class="msg jarvis">JARVIS: Boa noite. Como posso ajudar?</div></div>
-<input id="command" placeholder="Digite um comando..." onkeydown="if(event.key==='Enter')sendCommand()">
-<button class="primary" onclick="sendCommand()">ENVIAR</button>
-<button onclick="clearChat()">LIMPAR</button>
+<h2>CANAL DE COMUNICAÇÃO</h2>
+<div class="chat" id="chat"><div class="msg jarvis">JARVIS: Boa noite. Sistemas online. Como posso ajudar?</div></div>
+<div class="row" style="margin-top:9px"><input id="command" placeholder="Digite um comando..." onkeydown="if(event.key==='Enter')sendCommand()"><button class="btn primary" onclick="sendCommand()">ENVIAR</button></div>
+<button class="btn" onclick="clearChat()">LIMPAR CONVERSA</button>
 </div>
 <div class="panel">
-<h2>STATUS DO SISTEMA</h2>
-<p id="battery">Bateria: verificando...</p>
-<p id="date"></p>
-<p id="gameStatus">Modo gamer: desligado</p>
+<h2>DIAGNÓSTICO DO DISPOSITIVO</h2>
+<div class="metric"><span>Energia</span><span id="battery">Verificando...</span></div>
+<div class="metric"><span>Data</span><span id="date">—</span></div>
+<div class="metric"><span>Modo gamer</span><span id="gameStatus" class="pill">DESLIGADO</span></div>
+<div class="metric"><span>Conexão</span><span id="network">Verificando...</span></div>
 </div>
 </section>
+
 <section id="apps" class="hidden">
-<div class="panel">
-<h2>APLICATIVOS</h2>
-<div class="grid">
-<button onclick="openApp('spotify')">🎵 Spotify</button>
-<button onclick="openApp('youtube')">▶ YouTube</button>
-<button onclick="openApp('whatsapp')">💬 WhatsApp</button>
-<button onclick="openApp('instagram')">📷 Instagram</button>
-<button onclick="openApp('google')">🔎 Google</button>
-<button onclick="openApp('maps')">🗺 Maps</button>
-<button onclick="openApp('discord')">🎮 Discord</button>
-<button onclick="openApp('github')">💻 GitHub</button>
-</div>
-</div>
-<div class="panel">
-<h2>MÚSICA</h2>
-<input id="music" placeholder="Nome da música ou artista">
-<button class="primary" onclick="playSpotify()">ABRIR NO SPOTIFY</button>
-<p class="small">O Spotify abrirá a busca da música solicitada.</p>
-</div>
+<div class="panel"><h2>APLICATIVOS</h2><div class="grid">
+<button class="btn" onclick="openApp('spotify')">🎵 Spotify</button>
+<button class="btn" onclick="openApp('youtube')">▶ YouTube</button>
+<button class="btn" onclick="openApp('whatsapp')">💬 WhatsApp</button>
+<button class="btn" onclick="openApp('instagram')">📷 Instagram</button>
+<button class="btn" onclick="openApp('google')">🔎 Google</button>
+<button class="btn" onclick="openApp('maps')">🗺 Maps</button>
+<button class="btn" onclick="openApp('discord')">🎮 Discord</button>
+<button class="btn" onclick="openApp('github')">💻 GitHub</button>
+</div></div>
+<div class="panel"><h2>BUSCA DE MÚSICA</h2><input id="music" placeholder="Nome da música ou artista"><button class="btn primary" onclick="playSpotify()">PROCURAR NO SPOTIFY</button><p class="sub">Abre a busca do Spotify. A reprodução automática depende do aplicativo, da conta e das permissões disponíveis.</p></div>
 </section>
+
 <section id="tools" class="hidden">
-<div class="panel">
-<h2>FERRAMENTAS</h2>
-<div class="grid">
-<button onclick="toggleGame()">🎮 Modo Gamer</button>
-<button onclick="startTimer()">⏱ Temporizador</button>
-<button onclick="stopWatch()">⏲ Cronômetro</button>
-<button onclick="weather()">🌦 Clima</button>
-<button onclick="calculator()">🧮 Calculadora</button>
-<button onclick="saveNote()">📝 Anotações</button>
-</div>
-<p id="toolResult" class="small"></p>
-</div>
+<div class="panel"><h2>FERRAMENTAS RÁPIDAS</h2><div class="grid">
+<button class="btn" onclick="toggleGame()">🎮 Modo gamer</button>
+<button class="btn" onclick="startTimer()">⏱ Temporizador</button>
+<button class="btn" onclick="stopTimer()">⏹ Cancelar timer</button>
+<button class="btn" onclick="stopWatch()">⏲ Cronômetro</button>
+<button class="btn" onclick="weather()">🌦 Clima</button>
+<button class="btn" onclick="calculator()">🧮 Calculadora</button>
+<button class="btn" onclick="saveNote()">📝 Nova anotação</button>
+<button class="btn" onclick="showNotes()">📚 Ver anotações</button>
+</div><p id="toolResult" class="sub">Aguardando ferramenta.</p></div>
 </section>
+
 <section id="settings" class="hidden">
-<div class="panel">
-<h2>CONFIGURAÇÕES</h2>
-<label class="small">Chave da API Gemini</label>
-<input id="apiKey" type="password" placeholder="Cole sua chave aqui">
-<label class="small">Modelo</label>
-<input id="model" value="gemini-3.5-flash">
-<button class="primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
-<p class="small">Não publique sua chave em um repositório público.</p>
-<button onclick="toggleSpeech()">Ativar/desativar voz</button>
+<div class="panel"><h2>CONFIGURAÇÕES DE IA</h2>
+<label class="sub" for="apiKey">Chave da API Gemini</label><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave privada">
+<label class="sub" for="model">Modelo Gemini</label><input id="model" value="gemini-2.5-flash">
+<button class="btn primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
+<p class="sub">A chave fica no armazenamento deste navegador. Não publique uma chave em repositório público; para um app distribuído, use um servidor intermediário.</p>
+<button class="btn" onclick="toggleSpeech()">Ativar/desativar voz</button>
 </div>
+<div class="panel"><h2>PRIVACIDADE</h2><p class="sub">A localização só é consultada quando você pede o clima e autoriza o navegador. O JARVIS não controla funções protegidas do Android por esta página.</p></div>
 </section>
+<div class="bottom-note">J.A.R.V.I.S. MOBILE • INTERFACE EXPERIMENTAL</div>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
-let gamer=false,speechOn=true,watchStart=0,watchInterval=null;
-function showPage(page){
+let gamer=false,speechOn=true,watchStart=0,watchInterval=null,timerId=null,recognition=null,aiController=null,requestNumber=0;
+
+function showPage(page,button){
  ['home','apps','tools','settings'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
 }
 function say(text){
- if(speechOn&&'speechSynthesis'in window){
+ if(!speechOn||!('speechSynthesis'in window))return;
  speechSynthesis.cancel();
- let u=new SpeechSynthesisUtterance(text);
- u.lang='pt-BR';u.rate=1;
- speechSynthesis.speak(u);
- }
+ const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=1.05;speechSynthesis.speak(u);
 }
 function message(text,type='jarvis'){
- let div=document.createElement('div');
- div.className='msg '+type;
- div.textContent=(type==='user'?'VOCÊ: ':'JARVIS: ')+text;
- $('chat').appendChild(div);$('chat').scrollTop=$('chat').scrollHeight;
+ const d=document.createElement('div');d.className='msg '+type;
+ d.textContent=(type==='user'?'VOCÊ: ':'JARVIS: ')+text;
+ $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
 }
 function reply(text){message(text);say(text)}
 function clearChat(){$('chat').innerHTML=''}
 function openApp(app){
- const urls={
- spotify:'https://open.spotify.com/',
- youtube:'https://youtube.com/',
- whatsapp:'https://wa.me/',
- instagram:'https://instagram.com/',
- google:'https://google.com/',
- maps:'https://maps.google.com/',
- discord:'https://discord.com/app',
- github:'https://github.com/'
- };
- if(urls[app])window.open(urls[app],'_blank');
+ const urls={spotify:'https://open.spotify.com/',youtube:'https://youtube.com/',whatsapp:'https://wa.me/',instagram:'https://instagram.com/',google:'https://google.com/',maps:'https://maps.google.com/',discord:'https://discord.com/app',github:'https://github.com/'};
+ if(urls[app])window.open(urls[app],'_blank','noopener');
 }
 function playSpotify(){
- let q=$('music').value.trim();
- if(!q){reply('Qual música você quer procurar?');return}
- window.open('https://open.spotify.com/search/'+encodeURIComponent(q),'_blank');
+ const q=$('music').value.trim();if(!q){reply('Qual música você quer procurar?');return}
+ window.open('https://open.spotify.com/search/'+encodeURIComponent(q),'_blank','noopener');
  reply('Abrindo a busca de '+q+' no Spotify.');
 }
 function toggleGame(){
- gamer=!gamer;
- $('gameStatus').textContent='Modo gamer: '+(gamer?'ligado':'desligado');
+ gamer=!gamer;$('gameStatus').textContent=gamer?'LIGADO':'DESLIGADO';
  reply(gamer?'Modo gamer ativado.':'Modo gamer desativado.');
 }
 function startTimer(){
- let seconds=prompt('Quantos segundos?');
- if(seconds===null)return;
- let n=Number(seconds);
- if(!Number.isInteger(n)||n<1||n>86400){reply('Digite um número válido de segundos.');return}
+ const raw=prompt('Quantos segundos?');if(raw===null)return;
+ const n=Number(raw);if(!Number.isInteger(n)||n<1||n>86400){reply('Digite um número inteiro entre 1 e 86400.');return}
+ if(timerId)clearTimeout(timerId);
+ timerId=setTimeout(()=>{timerId=null;reply('Seu temporizador terminou.');},n*1000);
  reply('Temporizador iniciado.');
- setTimeout(()=>{reply('Seu temporizador terminou.');},n*1000);
 }
+function stopTimer(){if(!timerId){reply('Não há temporizador ativo.');return}clearTimeout(timerId);timerId=null;reply('Temporizador cancelado.')}
 function stopWatch(){
- if(watchInterval){
- clearInterval(watchInterval);watchInterval=null;
- reply('Cronômetro parado.');return;
- }
- watchStart=Date.now();
- watchInterval=setInterval(()=>{
- $('toolResult').textContent='Cronômetro: '+Math.floor((Date.now()-watchStart)/1000)+' segundos';
- },500);
- reply('Cronômetro iniciado.');
+ if(watchInterval){clearInterval(watchInterval);watchInterval=null;reply('Cronômetro parado.');return}
+ watchStart=Date.now();watchInterval=setInterval(()=>{$('toolResult').textContent='Cronômetro: '+Math.floor((Date.now()-watchStart)/1000)+' segundos';},500);reply('Cronômetro iniciado.');
 }
 function calculator(){
- let expression=prompt('Digite uma conta matemática:');
- if(!expression)return;
- if(!/^[0-9+\-*/(). %]+$/.test(expression)){reply('Expressão inválida.');return}
- try{
- let result=Function('"use strict";return ('+expression+')')();
- if(!Number.isFinite(result))throw Error();
- $('toolResult').textContent='Resultado: '+result;
- reply('O resultado é '+result);
- }catch(e){reply('Não consegui calcular essa expressão.')}
+ const exp=prompt('Digite uma conta matemática:');if(!exp)return;
+ if(!/^[0-9+\-*/(). %]+$/.test(exp)){reply('Expressão inválida.');return}
+ try{const result=Function('"use strict";return ('+exp+')')();if(!Number.isFinite(result))throw Error();$('toolResult').textContent='Resultado: '+result;reply('O resultado é '+result)}catch{reply('Não consegui calcular essa expressão.')}
 }
+function getNotes(){try{const n=JSON.parse(localStorage.getItem('jarvis_notes')||'[]');return Array.isArray(n)?n:[]}catch{return[]}}
 function saveNote(){
- let note=prompt('Digite sua anotação:');
- if(!note)return;
- let notes=JSON.parse(localStorage.getItem('jarvis_notes')||'[]');
- notes.push({text:note,date:new Date().toLocaleString('pt-BR')});
- localStorage.setItem('jarvis_notes',JSON.stringify(notes));
- reply('Anotação salva.');
+ const note=prompt('Digite sua anotação:');if(!note)return;
+ const notes=getNotes();notes.push({text:note,date:new Date().toLocaleString('pt-BR')});
+ localStorage.setItem('jarvis_notes',JSON.stringify(notes));reply('Anotação salva.');
+}
+function showNotes(){
+ const notes=getNotes();if(!notes.length){reply('Você ainda não tem anotações salvas.');return}
+ const recent=notes.slice(-8).map((n,i)=>(i+1)+'. '+n.text+' ('+n.date+')').join('\n');
+ $('toolResult').textContent=recent;reply('Encontrei '+notes.length+' anotações. Elas estão exibidas na tela.');
 }
 async function weather(){
- if(!navigator.geolocation){reply('Seu navegador não permite localização.');return}
+ if(!navigator.geolocation){reply('Localização indisponível neste navegador.');return}
  reply('Consultando o clima. Autorize a localização se desejar.');
  navigator.geolocation.getCurrentPosition(async pos=>{
- try{
- let {latitude,longitude}=pos.coords;
- let url=`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code`;
- let data=await fetch(url).then(r=>r.json());
- reply('A temperatura atual é '+data.current.temperature_2m+' graus.');
- }catch(e){reply('Não consegui consultar o clima agora.')}
- },()=>reply('Não foi possível obter a localização.'));
+  try{const {latitude,longitude}=pos.coords;const url='https://api.open-meteo.com/v1/forecast?latitude='+latitude+'&longitude='+longitude+'&current=temperature_2m,weather_code';
+   const r=await fetch(url);if(!r.ok)throw Error();const d=await r.json();reply('Temperatura atual: '+d.current.temperature_2m+' graus Celsius.');
+  }catch{reply('Não consegui consultar o clima agora.')}
+ },()=>reply('Não foi possível obter a localização.'),{timeout:10000,maximumAge:300000});
 }
 function saveSettings(){
- localStorage.setItem('jarvis_model',$('model').value.trim());
- localStorage.setItem('jarvis_key',$('apiKey').value.trim());
- reply('Configurações salvas neste navegador.');
+ const model=$('model').value.trim(),key=$('apiKey').value.trim();if(!model){reply('Informe o modelo da IA.');return}
+ localStorage.setItem('jarvis_model',model);if(key)localStorage.setItem('jarvis_key',key);reply('Configurações salvas neste navegador.');
 }
 function toggleSpeech(){
- speechOn=!speechOn;
- reply('Voz '+(speechOn?'ativada.':'desativada.'));
+ speechOn=!speechOn;if(!speechOn&&'speechSynthesis'in window)speechSynthesis.cancel();
+ if(speechOn)say('Voz ativada.');else message('Voz desativada.');
 }
 function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){reply('Reconhecimento de voz não disponível neste navegador.');return}
- const recognition=new SpeechRecognition();
- recognition.lang='pt-BR';recognition.interimResults=false;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){reply('Reconhecimento de voz não disponível neste navegador.');return}
+ if(recognition){try{recognition.abort()}catch{}}
+ recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;
  $('status').textContent='● OUVINDO';
- recognition.onresult=e=>{
- $('command').value=e.results[0][0].transcript;
- sendCommand();
- };
- recognition.onerror=()=>reply('Não consegui ouvir. Tente novamente.');
+ recognition.onresult=e=>{$('command').value=e.results[0][0].transcript;sendCommand()};
+ recognition.onerror=()=>{$('status').textContent='● SISTEMA ONLINE';message('Não consegui ouvir. Tente novamente.')};
  recognition.onend=()=>{$('status').textContent='● SISTEMA ONLINE'};
- recognition.start();
+ try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
 }
 async function askAI(promptText){
- const key=localStorage.getItem('jarvis_key');
- const model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
- if(!key){reply('Configure sua chave Gemini na aba Ajustes para conversar comigo usando inteligência artificial.');return}
+ const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-2.5-flash';
+ if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
+ if(aiController)aiController.abort();aiController=new AbortController();const current=++requestNumber;
+ $('status').textContent='● PROCESSANDO';
  try{
- const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
- method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, um assistente virtual educado, objetivo e tecnológico. Responda em português brasileiro.'}]},contents:[{parts:[{text:promptText}]}]})
- });
- const data=await response.json();
- if(!response.ok)throw Error(data.error?.message||'Erro na API');
- const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'Não consegui gerar uma resposta.';
- reply(answer);
- }catch(e){reply('Não consegui acessar a inteligência artificial: '+e.message)}
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
+   method:'POST',headers:{'Content-Type':'application/json'},signal:aiController.signal,
+   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, um assistente virtual inteligente. Responda em português brasileiro, com clareza, naturalidade e objetividade. Não afirme que executou ações que não pode executar.'}]},contents:[{parts:[{text:promptText}]}],generationConfig:{temperature:.4,maxOutputTokens:220}})
+  });
+  const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Erro na API');
+  if(current!==requestNumber)return;
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui gerar uma resposta.';
+  reply(answer);
+ }catch(e){if(e.name!=='AbortError'&&current===requestNumber)reply('Falha ao acessar a IA. Confira a internet, a chave e o nome do modelo.')}
+ finally{if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}}
 }
 function sendCommand(){
- let cmd=$('command').value.trim();
- if(!cmd)return;
- $('command').value='';
- message(cmd,'user');
- let c=cmd.toLowerCase();
- if(c.includes('spotify')||c.includes('tocar música')||c.includes('abrir música')){
- let q=cmd.replace(/spotify|tocar música|abrir música/ig,'').trim();
- if(q){$('music').value=q;playSpotify()}
- else{openApp('spotify');reply('Abrindo Spotify.')}
- return;
- }
- if(c.includes('youtube')){openApp('youtube');reply('Abrindo YouTube.');return}
- if(c.includes('whatsapp')){openApp('whatsapp');reply('Abrindo WhatsApp.');return}
- if(c.includes('instagram')){openApp('instagram');reply('Abrindo Instagram.');return}
+ const cmd=$('command').value.trim();if(!cmd)return;$('command').value='';message(cmd,'user');const c=cmd.toLowerCase();
+ if(/spotify|tocar música|abrir música/.test(c)){const q=cmd.replace(/spotify|tocar música|abrir música|por favor/ig,'').trim();if(q){$('music').value=q;playSpotify()}else{openApp('spotify');reply('Abrindo Spotify.')}return}
+ const apps=['youtube','whatsapp','instagram','discord','github','google','maps'];
+ for(const app of apps){if(c.includes('abrir '+app)){openApp(app);reply('Abrindo '+app+'.');return}}
  if(c.includes('modo gamer')){toggleGame();return}
  if(c.includes('que horas')||c.includes('horas são')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR'));return}
  if(c.includes('que dia')||c.includes('data de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR'));return}
  if(c.includes('clima')){weather();return}
  if(c.includes('anot')){saveNote();return}
  if(c.includes('cronômetro')){stopWatch();return}
- if(c.includes('calculadora')||c.includes('calcular')){calculator();return}
+ if(c.includes('cancelar temporizador')){stopTimer();return}
  if(c.includes('temporizador')){startTimer();return}
+ if(c.includes('calculadora')||c.includes('calcular')){calculator();return}
  askAI(cmd);
 }
 function updateClock(){
- const now=new Date();
- $('clock').textContent=now.toLocaleTimeString('pt-BR');
- $('date').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const now=new Date();$('clock').textContent=now.toLocaleTimeString('pt-BR');
+ $('date').textContent=now.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 }
 setInterval(updateClock,1000);updateClock();
+$('network').textContent=navigator.onLine?'Conectado':'Sem conexão';
+window.addEventListener('online',()=>$('network').textContent='Conectado');
+window.addEventListener('offline',()=>$('network').textContent='Sem conexão');
 if(navigator.getBattery){
- navigator.getBattery().then(b=>{
- const update=()=>{$('battery').textContent='Bateria: '+Math.round(b.level*100)+'%'+(b.charging?' • carregando':'')};
- update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update);
- }).catch(()=>{$('battery').textContent='Bateria indisponível'});
-}else{$('battery').textContent='Bateria não suportada pelo navegador'}
-$('model').value=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
+ navigator.getBattery().then(b=>{const update=()=>$('battery').textContent=Math.round(b.level*100)+'%'+(b.charging?' • carregando':'');update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update)}).catch(()=>$('battery').textContent='Indisponível');
+}else{$('battery').textContent='Não suportado'}
+$('model').value=localStorage.getItem('jarvis_model')||'gemini-2.5-flash';
 </script>
 </body>
 </html>
