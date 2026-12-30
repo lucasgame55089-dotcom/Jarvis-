@@ -250,17 +250,18 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <p class="sub" id="visionStatus">A busca abre resultados em diretórios de webcams públicas. A disponibilidade varia conforme cada transmissão.</p>
 </div>
 <div class="panel">
-<h2>FONTES PÚBLICAS</h2>
-<div class="vision-source"><div><b>OpenWebcamDB</b><p class="sub">Diretório mundial com mapa e câmeras de diversos países.</p></div><button class="btn" onclick="openVisionSource('openwebcamdb')">EXPLORAR</button></div>
-<div class="vision-source"><div><b>SkylineWebcams</b><p class="sub">Cidades, praias e pontos turísticos em vários continentes.</p></div><button class="btn" onclick="openVisionSource('skyline')">EXPLORAR</button></div>
-<div class="vision-source"><div><b>EarthCam</b><p class="sub">Webcams de locais conhecidos e destinos internacionais.</p></div><button class="btn" onclick="openVisionSource('earthcam')">EXPLORAR</button></div>
-<div class="vision-source"><div><b>Overlook Cams</b><p class="sub">Câmeras públicas de cidades, natureza, praias e portos.</p></div><button class="btn" onclick="openVisionSource('overlook')">EXPLORAR</button></div>
+<h2>CÂMERAS ENCONTRADAS POR FONTE</h2>
+<p class="sub">Pesquise diretamente dentro de cada catálogo. Os resultados levam às páginas individuais das câmeras, quando o catálogo disponibiliza uma página pública.</p>
+<div class="vision-source"><div><b>OpenWebcamDB</b><p class="sub">Resultados de câmeras para o local pesquisado.</p></div><button class="btn" onclick="searchVisionProvider('openwebcamdb')">VER CÂMERAS</button></div>
+<div class="vision-source"><div><b>SkylineWebcams</b><p class="sub">Transmissões de cidades, praias e pontos turísticos.</p></div><button class="btn" onclick="searchVisionProvider('skyline')">VER CÂMERAS</button></div>
+<div class="vision-source"><div><b>EarthCam</b><p class="sub">Webcams públicas em destinos internacionais.</p></div><button class="btn" onclick="searchVisionProvider('earthcam')">VER CÂMERAS</button></div>
+<div class="vision-source"><div><b>Overlook Cams</b><p class="sub">Câmeras de cidades, natureza, praias e portos.</p></div><button class="btn" onclick="searchVisionProvider('overlook')">VER CÂMERAS</button></div>
 </div>
 <div class="panel">
-<h2>REPRODUZIR UMA TRANSMISSÃO</h2>
-<p class="sub">Cole um link público do YouTube Live para tentar exibir o vídeo aqui. Alguns canais desativam a incorporação; nesse caso, abra a transmissão no YouTube.</p>
-<div class="row" style="margin:10px 0"><input id="visionVideoUrl" placeholder="Cole o link público do YouTube Live"></div>
-<button class="btn primary" onclick="loadPublicStream()">EXIBIR TRANSMISSÃO</button>
+<h2>ABRIR CÂMERA OU TRANSMISSÃO</h2>
+<p class="sub">Cole o link público de uma página de webcam para abri-la diretamente, ou um link do YouTube Live para tentar reproduzir dentro do JARVIS.</p>
+<div class="row" style="margin:10px 0"><input id="visionVideoUrl" placeholder="Cole o link público da câmera ou YouTube Live"></div>
+<button class="btn primary" onclick="loadPublicStream()">TENTAR EXIBIR NO JARVIS</button><button class="btn" onclick="openCameraPage()">ABRIR PÁGINA DA CÂMERA</button>
 <div id="visionPlayerWrap" class="hidden" style="margin-top:13px">
 <div class="vision-player"><iframe id="visionPlayer" title="Transmissão pública do YouTube" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <button class="btn" onclick="closePublicStream()">FECHAR TRANSMISSÃO</button>
@@ -280,19 +281,29 @@ let gamer=false,speechOn=true,watchStart=0,watchInterval=null,timerId=null,recog
 function searchPublicCams(){
  const q=$('visionQuery').value.trim();
  if(!q){$('visionStatus').textContent='Digite uma cidade, país ou ponto turístico para pesquisar.';return}
- const searchUrl='https://www.google.com/search?q='+encodeURIComponent(q+' webcam pública ao vivo');
- $('visionStatus').textContent='Abrindo busca mundial por "'+q+'". Você também pode explorar os diretórios públicos listados abaixo.';
- window.open(searchUrl,'_blank','noopener');
+ $('visionStatus').textContent='Buscando páginas individuais de webcams públicas para "'+q+'". Escolha uma câmera nos resultados.';
+ window.open('https://www.google.com/search?q='+encodeURIComponent(q+' live public webcam camera'),'_blank','noopener');
 }
 function quickVision(place){$('visionQuery').value=place;searchPublicCams()}
-function openVisionSource(source){
- const urls={
-  openwebcamdb:'https://openwebcamdb.com/',
-  skyline:'https://www.skylinewebcams.com/en/webcam.html',
-  earthcam:'https://www.earthcam.com/mapsearch/',
-  overlook:'https://overlookcams.com/'
- };
- if(urls[source])window.open(urls[source],'_blank','noopener');
+function searchVisionProvider(source){
+ const q=$('visionQuery').value.trim();
+ if(!q){$('visionStatus').textContent='Primeiro digite a cidade ou o local que deseja ver.';return}
+ const domains={openwebcamdb:'openwebcamdb.com',skyline:'skylinewebcams.com',earthcam:'earthcam.com',overlook:'overlookcams.com'};
+ const domain=domains[source];if(!domain)return;
+ const url='https://www.google.com/search?q='+encodeURIComponent('site:'+domain+' '+q+' webcam live');
+ $('visionStatus').textContent='Abrindo resultados de câmeras para "'+q+'" em '+domain+'. Toque no resultado para abrir a página da câmera.';
+ window.open(url,'_blank','noopener');
+}
+function openVisionSource(source){searchVisionProvider(source)}
+function openCameraPage(){
+ const raw=$('visionVideoUrl').value.trim();
+ if(!raw){$('visionStatus').textContent='Cole o endereço público da página da câmera.';return}
+ try{
+  const u=new URL(raw);
+  if(!['http:','https:'].includes(u.protocol))throw Error();
+  window.open(u.href,'_blank','noopener');
+  $('visionStatus').textContent='Abrindo a página pública da câmera em uma nova aba.';
+ }catch{$('visionStatus').textContent='Endereço inválido. Cole um link iniciado por https://';}
 }
 function loadPublicStream(){
  const raw=$('visionVideoUrl').value.trim();
