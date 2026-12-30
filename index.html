@@ -144,6 +144,17 @@ body.jarvis-speaking #holo{filter:drop-shadow(0 0 14px rgba(150,210,255,.68)) dr
 body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 @media(max-width:390px){.hologram-wrap{height:255px}}
 
+
+/* GLOBAL VISION — central de webcams públicas */
+.vision-source{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(140,180,220,.09)}
+.vision-source:last-of-type{border-bottom:0}
+.vision-source b{font-size:13px;color:#dceeff}
+.vision-source .sub{margin:5px 0 0}
+.vision-source .btn{flex-shrink:0}
+.vision-player{position:relative;width:100%;aspect-ratio:16/9;background:#01050b;border:1px solid rgba(130,190,235,.2);border-radius:12px;overflow:hidden}
+.vision-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vision .grid{margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -153,6 +164,7 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <button class="active" data-page="home" onclick="showPage('home',this)">CENTRAL</button>
 <button data-page="apps" onclick="showPage('apps',this)">APLICATIVOS</button>
 <button data-page="tools" onclick="showPage('tools',this)">FERRAMENTAS</button>
+<button data-page="vision" onclick="showPage('vision',this)">VISÃO GLOBAL</button>
 <button data-page="settings" onclick="showPage('settings',this)">AJUSTES</button>
 </nav>
 
@@ -223,6 +235,40 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 </div>
 <div class="panel"><h2>PRIVACIDADE</h2><p class="sub">A localização só é consultada quando você pede o clima e autoriza o navegador. O JARVIS não controla funções protegidas do Android por esta página.</p></div>
 </section>
+
+<section id="vision" class="hidden">
+<div class="panel">
+<h2>GLOBAL VISION / REDE MUNDIAL</h2>
+<p class="sub">Explore transmissões publicadas abertamente por seus responsáveis. Pesquise por cidade, país ou ponto turístico.</p>
+<div class="row" style="margin:12px 0 8px"><input id="visionQuery" placeholder="Ex.: Curitiba, Paris, Times Square..." onkeydown="if(event.key==='Enter')searchPublicCams()"><button class="btn primary" onclick="searchPublicCams()">BUSCAR</button></div>
+<div class="grid">
+<button class="btn" onclick="quickVision('Brasil')">🇧🇷 Brasil</button>
+<button class="btn" onclick="quickVision('Curitiba')">📍 Curitiba</button>
+<button class="btn" onclick="quickVision('New York')">🌆 Nova York</button>
+<button class="btn" onclick="quickVision('Tokyo')">🌃 Tóquio</button>
+</div>
+<p class="sub" id="visionStatus">A busca abre resultados em diretórios de webcams públicas. A disponibilidade varia conforme cada transmissão.</p>
+</div>
+<div class="panel">
+<h2>FONTES PÚBLICAS</h2>
+<div class="vision-source"><div><b>OpenWebcamDB</b><p class="sub">Diretório mundial com mapa e câmeras de diversos países.</p></div><button class="btn" onclick="openVisionSource('openwebcamdb')">EXPLORAR</button></div>
+<div class="vision-source"><div><b>SkylineWebcams</b><p class="sub">Cidades, praias e pontos turísticos em vários continentes.</p></div><button class="btn" onclick="openVisionSource('skyline')">EXPLORAR</button></div>
+<div class="vision-source"><div><b>EarthCam</b><p class="sub">Webcams de locais conhecidos e destinos internacionais.</p></div><button class="btn" onclick="openVisionSource('earthcam')">EXPLORAR</button></div>
+<div class="vision-source"><div><b>Overlook Cams</b><p class="sub">Câmeras públicas de cidades, natureza, praias e portos.</p></div><button class="btn" onclick="openVisionSource('overlook')">EXPLORAR</button></div>
+</div>
+<div class="panel">
+<h2>REPRODUZIR UMA TRANSMISSÃO</h2>
+<p class="sub">Cole um link público do YouTube Live para tentar exibir o vídeo aqui. Alguns canais desativam a incorporação; nesse caso, abra a transmissão no YouTube.</p>
+<div class="row" style="margin:10px 0"><input id="visionVideoUrl" placeholder="Cole o link público do YouTube Live"></div>
+<button class="btn primary" onclick="loadPublicStream()">EXIBIR TRANSMISSÃO</button>
+<div id="visionPlayerWrap" class="hidden" style="margin-top:13px">
+<div class="vision-player"><iframe id="visionPlayer" title="Transmissão pública do YouTube" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<button class="btn" onclick="closePublicStream()">FECHAR TRANSMISSÃO</button>
+</div>
+<p class="sub">O JARVIS só reproduz transmissões públicas compatíveis. Não acessa câmeras privadas, feeds protegidos ou sistemas de vigilância sem autorização.</p>
+</div>
+</section>
+
 <div class="bottom-note">J.A.R.V.I.S. MOBILE • INTERFACE EXPERIMENTAL</div>
 </main>
 
@@ -230,8 +276,57 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 const $=id=>document.getElementById(id);
 let gamer=false,speechOn=true,watchStart=0,watchInterval=null,timerId=null,recognition=null,aiController=null,requestNumber=0;
 
+
+function searchPublicCams(){
+ const q=$('visionQuery').value.trim();
+ if(!q){$('visionStatus').textContent='Digite uma cidade, país ou ponto turístico para pesquisar.';return}
+ const query=encodeURIComponent(q+' webcam pública ao vivo');
+ const targets=[
+  'https://www.google.com/search?q='+encodeURIComponent('site:openwebcamdb.com '+q+' live webcam'),
+  'https://www.google.com/search?q='+encodeURIComponent('site:skylinewebcams.com '+q+' webcam live'),
+  'https://www.google.com/search?q='+encodeURIComponent('site:earthcam.com '+q+' live webcam'),
+  'https://www.google.com/search?q='+encodeURIComponent('site:overlookcams.com '+q+' live webcam')
+ ];
+ $('visionStatus').textContent='Abrindo busca mundial por "'+q+'". Escolha uma transmissão publicada pelo responsável da câmera.';
+ targets.forEach(url=>window.open(url,'_blank','noopener'));
+}
+function quickVision(place){$('visionQuery').value=place;searchPublicCams()}
+function openVisionSource(source){
+ const urls={
+  openwebcamdb:'https://openwebcamdb.com/',
+  skyline:'https://www.skylinewebcams.com/en/webcam.html',
+  earthcam:'https://www.earthcam.com/mapsearch/',
+  overlook:'https://overlookcams.com/'
+ };
+ if(urls[source])window.open(urls[source],'_blank','noopener');
+}
+function loadPublicStream(){
+ const raw=$('visionVideoUrl').value.trim();
+ let id='';
+ try{
+  const u=new URL(raw);
+  if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+  else if(u.hostname==='www.youtube.com'||u.hostname==='youtube.com'||u.hostname==='m.youtube.com'){
+   if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
+   else if(u.pathname.startsWith('/live/'))id=u.pathname.split('/')[2]||'';
+   else if(u.pathname.startsWith('/embed/'))id=u.pathname.split('/')[2]||'';
+  }
+ }catch{}
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id)){
+  $('visionStatus').textContent='Link inválido. Use um endereço público do YouTube (youtube.com ou youtu.be).';
+  return;
+ }
+ $('visionPlayer').src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
+ $('visionPlayerWrap').classList.remove('hidden');
+ $('visionStatus').textContent='Tentando abrir a transmissão pública. Se a incorporação estiver bloqueada pelo canal, abra o vídeo no YouTube.';
+}
+function closePublicStream(){
+ $('visionPlayer').src='about:blank';
+ $('visionPlayerWrap').classList.add('hidden');
+}
+
 function showPage(page,button){
- ['home','apps','tools','settings'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ ['home','apps','tools','vision','settings'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
 }
 let jarvisSpeaking=false;
