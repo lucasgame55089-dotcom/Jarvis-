@@ -216,6 +216,44 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 @media(max-width:680px){.computer-grid{grid-template-columns:1fr}.computer-core{min-height:340px}.computer-side{grid-template-columns:1fr}.computer-bottom{align-items:flex-start;flex-direction:column}.computer-actions{justify-content:flex-start}.computer-top{align-items:flex-start}.computer-clock{padding-top:10px}}
 
 body.computer-mode main{width:min(1120px,100%);padding-left:18px;padding-right:18px}body.computer-mode nav{flex-wrap:wrap}
+
+body.computer-mode{overflow:hidden;background:#020812}
+body.computer-mode header,body.computer-mode nav{display:none!important}
+body.computer-mode main{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:12px 18px 14px;overflow:hidden}
+body.computer-mode #computer{height:100%;width:100%;max-width:none;display:flex;flex-direction:column;gap:10px}
+body.computer-mode #computer.hidden{display:none!important}
+body.computer-mode .computer-top{flex:0 0 auto;padding:2px 8px 8px;align-items:center}
+body.computer-mode .computer-top h1{font-size:clamp(16px,2vw,26px);letter-spacing:5px;margin:3px 0}
+body.computer-mode .computer-top-right{text-align:right}
+body.computer-mode .computer-clock{font-size:clamp(17px,2.2vw,27px)}
+body.computer-mode .computer-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:12px}
+body.computer-mode .computer-core{min-height:0;height:100%;padding:14px 18px;position:relative}
+body.computer-mode .computer-orb{width:min(30vh,230px);margin:10px auto}
+body.computer-mode .computer-side{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+body.computer-mode .computer-panel{min-height:0;overflow:hidden;padding:12px}
+body.computer-mode .computer-panel-title{display:flex;justify-content:space-between;gap:8px;font:9px monospace;letter-spacing:1.5px;color:#87cfff;margin-bottom:10px}
+body.computer-mode .computer-panel-title span:last-child{color:#8cf5d2}
+body.computer-mode .computer-news{height:calc(100% - 25px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(70px,1fr);gap:8px;overflow:auto;align-content:start}
+body.computer-mode .computer-news-card{display:block;position:relative;min-height:70px;height:100%;padding:0;overflow:hidden;border:1px solid rgba(115,185,230,.25);border-radius:9px;background:linear-gradient(135deg,#103455,#071426);box-shadow:inset 0 0 24px rgba(55,160,225,.16)}
+body.computer-mode .computer-news-card img{display:block;width:100%;height:100%;min-height:70px;object-fit:cover;opacity:.9;transition:transform .35s}
+body.computer-mode .computer-news-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(1,8,18,.4));pointer-events:none}
+body.computer-mode .computer-news-card.no-image:before{content:"";position:absolute;inset:12%;border:1px solid rgba(140,220,255,.45);border-radius:50%;background:radial-gradient(circle,rgba(104,202,255,.28),transparent 65%);box-shadow:0 0 22px rgba(63,169,232,.25)}
+body.computer-mode .computer-system{display:flex;gap:18px;justify-content:space-around}
+body.computer-mode .computer-system .metric{display:flex;flex-direction:column;gap:4px;font:9px monospace}
+body.computer-mode .computer-bottom{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:8px 10px;min-height:88px;align-items:center}
+body.computer-mode .computer-actions{display:flex;flex-wrap:nowrap;gap:7px}
+body.computer-mode .computer-actions .btn{white-space:nowrap;font-size:9px;padding:10px}
+body.computer-mode .computer-feed{display:flex;gap:8px;overflow-x:auto;min-width:0;max-height:78px}
+body.computer-mode .computer-story{flex:0 0 190px;min-height:64px;padding:7px}
+body.computer-mode .computer-story img{width:48px;height:48px}
+body.computer-mode .computer-story p{max-height:34px;overflow:hidden}
+@media(orientation:portrait) and (max-width:900px){
+ body.computer-mode main{width:100dvh;height:100vw;max-height:100vw;position:fixed;top:0;left:100vw;inset:auto;transform:rotate(90deg);transform-origin:top left;padding:8px 12px}
+ body.computer-mode .computer-grid{grid-template-columns:minmax(0,1fr) 34%}
+ body.computer-mode .computer-orb{width:min(27vh,175px)}
+ body.computer-mode .computer-bottom{min-height:70px}
+ body.computer-mode .computer-actions .btn{font-size:8px;padding:7px}
+}
 </style>
 </head>
 <body>
@@ -262,24 +300,12 @@ body.computer-mode main{width:min(1120px,100%);padding-left:18px;padding-right:1
 </section>
 
 <section id="computer" class="hidden">
- <div class="computer-top">
-  <div><div class="computer-kicker">STARK INDUSTRIES / J.A.R.V.I.S.</div><h1>COMPUTER INTERFACE</h1><div class="sub" id="computerStatus">SISTEMAS ONLINE · AGUARDANDO COMANDO</div></div>
-  <div class="computer-clock" id="computerClock">--:--:--</div>
- </div>
+ <div class="computer-top"><div><div class="computer-kicker">STARK INDUSTRIES / NEURAL INTERFACE</div><h1>J.A.R.V.I.S.</h1><div class="sub" id="computerStatus">SISTEMAS ONLINE · AGUARDANDO COMANDO</div></div><div class="computer-top-right"><div class="computer-clock" id="computerClock">--:--:--</div><div class="computer-kicker" id="computerListening">MICROFONE EM ESPERA</div></div></div>
  <div class="computer-grid">
-  <div class="computer-core panel">
-   <div class="computer-core-head"><span>NEURAL NETWORK</span><span id="computerListening">STANDBY</span></div>
-   <div class="computer-orb"><div class="computer-orb-inner">J</div><i></i><b></b></div>
-   <div class="computer-core-foot">J.A.R.V.I.S. <span>●</span> PERSONAL AI</div>
-   <div class="computer-response" id="computerResponse">Aguardando sua solicitação.</div>
-  </div>
-  <div class="computer-side">
-   <div class="panel computer-panel"><h2>LIVE NEWS / BRASIL</h2><div id="computerNews" class="computer-news"><div class="computer-empty">Notícias serão carregadas ao entrar no Modo Computador.</div></div></div>
-   <div class="panel computer-panel"><h2>INFORMAÇÕES DO SISTEMA</h2><div class="metric"><span>CONEXÃO</span><span id="computerNetwork">—</span></div><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div>
-  </div>
+  <div class="computer-core panel"><div class="computer-core-head"><span>NEURAL NETWORK</span><span id="computerNetwork">ONLINE</span></div><div class="computer-orb"><div class="computer-orb-inner">J</div><i></i><b></b></div><div class="computer-core-foot">J.A.R.V.I.S. <span>●</span> PERSONAL AI</div><div class="computer-response" id="computerResponse">Aguardando sua solicitação.</div></div>
+  <div class="computer-side"><div class="panel computer-panel"><div class="computer-panel-title"><span>VISUAL INTELLIGENCE FEED</span><span>● LIVE</span></div><div id="computerNews" class="computer-news"><div class="computer-empty">Carregando imagens de notícias...</div></div></div><div class="panel computer-panel computer-system"><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div></div>
  </div>
- <div class="panel computer-bottom"><div><h2>VOICE CHANNEL</h2><p class="sub" id="computerCaption">Fale naturalmente. O JARVIS exibirá cartões de informação enquanto responde.</p></div><div class="computer-actions"><button class="btn primary" onclick="startVoice()">🎙 MICROFONE</button><button class="btn" onclick="loadNews(true)">↻ ATUALIZAR NOTÍCIAS</button><button class="btn" onclick="exitComputer()">SAIR DO MODO COMPUTADOR</button></div></div>
- <div class="panel"><h2>VISUAL FEED / RESPOSTAS</h2><div id="computerFeed" class="computer-feed"><div class="computer-empty">As respostas e os assuntos mencionados aparecerão aqui em cartões.</div></div></div>
+ <div class="computer-bottom"><div class="computer-actions"><button class="btn primary" id="computerMicButton" onclick="toggleComputerVoice()">🎙 ATIVAR MICROFONE</button><button class="btn" onclick="loadNews(false)">↻ ATUALIZAR IMAGENS</button><button class="btn" onclick="exitComputer()">SAIR</button></div><div class="computer-feed" id="computerFeed"><div class="computer-empty">Os painéis contextuais aparecerão aqui durante a conversa.</div></div></div>
 </section>
 
 <section id="apps" class="hidden">
@@ -532,9 +558,17 @@ function stopHoloCamera(){holoStartToken++;holoCameraStarting=false;if(holoStrea
 
 function enterComputer(){
  const b=document.querySelector('nav button[data-page="computer"]');showPage('computer',b);
- $('computerStatus').textContent='INICIALIZANDO INTERFACE';$('computerListening').textContent=voiceListening?'LISTENING':'STANDBY';
- updateComputerMetrics();loadNews(false);
+ $('computerStatus').textContent='INICIALIZANDO INTERFACE';updateComputerMetrics();loadNews(false);syncComputerMic();
  $('computerResponse').textContent='Interface de computador iniciada. Aguardando sua pergunta.';
+ try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch{}
+}
+function toggleComputerVoice(){
+ if(voiceListening){voiceListening=false;clearTimeout(voiceRestartTimer);try{recognition&&recognition.stop()}catch{};$('status').textContent='● SISTEMA ONLINE';syncComputerMic();return}
+ startVoice();syncComputerMic();
+}
+function syncComputerMic(){
+ const active=!!voiceListening,b=$('computerMicButton');if(b)b.textContent=active?'Ⅱ PAUSAR MICROFONE':'🎙 ATIVAR MICROFONE';
+ if($('computerListening'))$('computerListening').textContent=active?'MICROFONE ATIVO':'MICROFONE EM ESPERA';
 }
 function exitComputer(){showPage('home',document.querySelector('nav button[data-page="home"]'))}
 function updateComputerMetrics(){
@@ -680,10 +714,10 @@ function startVoice(){
   voiceListenAgain=listen;
   try{
    recognition=new SR();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=true;
-   recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING';if($('computerListening'))$('computerListening').textContent='LISTENING';if($('computerStatus'))$('computerStatus').textContent='MICROFONE ATIVO · OUVINDO'};
+   recognition.onstart=()=>{$('status').textContent='● OUVINDO';$('coreState').textContent='LISTENING';if($('computerListening'))$('computerListening').textContent='MICROFONE ATIVO';if($('computerStatus'))$('computerStatus').textContent='MICROFONE ATIVO · OUVINDO';syncComputerMic()};
    recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i];if(result&&result.isFinal){const spoken=(result[0]?.transcript||'').trim();if(spoken){$('coreState').textContent='PROCESSING';sendCommand(spoken)}}}};
-   recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error==='network'){message('O serviço de reconhecimento perdeu a conexão. Verifique a internet e tente novamente.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento: '+e.error+'. Verifique a permissão do microfone e tente novamente.')};
-   recognition.onend=()=>{if(voiceListening&&!voiceOutputActive){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else if(!voiceListening){$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}};
+   recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceListening=false;$('status').textContent='● MICROFONE BLOQUEADO';message('Permissão do microfone negada. Libere o microfone nas permissões do navegador.')}else if(e.error==='network'){message('O serviço de reconhecimento perdeu a conexão. Verifique a internet e tente novamente.')}else if(e.error!=='no-speech'&&e.error!=='aborted')message('Falha no reconhecimento: '+e.error+'. Verifique a permissão do microfone e tente novamente.');syncComputerMic()};
+   recognition.onend=()=>{if(voiceListening&&!voiceOutputActive){$('status').textContent='● RECONECTANDO';voiceRestartTimer=setTimeout(listen,550)}else if(!voiceListening){$('status').textContent='● SISTEMA ONLINE';$('coreState').textContent='STANDBY'}syncComputerMic()};
    recognition.start();
   }catch(err){voiceRestartTimer=setTimeout(listen,900)}
  }
@@ -753,33 +787,30 @@ let focusMode=false,pomodoroId=null;
 function setExtra(t){$('extraResult').textContent=t;reply(t)}
 async function loadNews(speakIt=false){
  $('newsList').textContent='Consultando manchetes...';
- if($('computerNews'))$('computerNews').innerHTML='<div class="computer-empty">Buscando notícias recentes...</div>';
+ const computerNews=$('computerNews');if(computerNews)computerNews.innerHTML='<div class="computer-empty">Carregando imagens...</div>';
  try{
   const feed='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419');
-  const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();
-  const items=(data.items||[]).slice(0,7);if(!items.length)throw Error('Feed sem manchetes');
-  $('newsList').innerHTML='';
-  const computerNews=$('computerNews');if(computerNews)computerNews.innerHTML='';
+  const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);
+  const data=await r.json(),items=(data.items||[]).slice(0,8);if(!items.length)throw Error('Feed sem manchetes');
+  $('newsList').innerHTML='';if(computerNews)computerNews.innerHTML='';
   items.forEach((item,i)=>{
    const title=item.title||'Notícia recente',url=item.link||'#';
-   const p=document.createElement('p');p.style.cssText='padding:8px 0;border-bottom:1px solid rgba(140,180,220,.1)';
-   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.style.color='#b9dfff';a.textContent=(i+1)+'. '+title;p.appendChild(a);$('newsList').appendChild(p);
+   const p=document.createElement('p'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=(i+1)+'. '+title;p.appendChild(a);$('newsList').appendChild(p);
    if(computerNews){
-    const card=document.createElement('article');card.className='computer-news-card';
-    const thumb=item.thumbnail||item.enclosure?.link||'';
-    if(thumb&&/^https?:\/\//i.test(thumb)){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
-    const info=document.createElement('div'),link=document.createElement('a'),meta=document.createElement('small');
-    link.href=url;link.target='_blank';link.rel='noopener';link.textContent=title;meta.textContent='NOTÍCIA / BRASIL · '+(item.pubDate?new Date(item.pubDate).toLocaleDateString('pt-BR'):'AGORA');
-    info.append(link,meta);card.appendChild(info);computerNews.appendChild(card);
+    let thumb=item.thumbnail||item.enclosure?.link||'';
+    if(!thumb&&item.description){try{const doc=new DOMParser().parseFromString(item.description,'text/html');thumb=doc.querySelector('img')?.src||''}catch{}}
+    const card=document.createElement('a');card.className='computer-news-card';card.href=url;card.target='_blank';card.rel='noopener';card.title=title;card.setAttribute('aria-label',title);
+    if(thumb&&/^https?:\/\//i.test(thumb)){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();card.classList.add('no-image')};card.appendChild(img)}else card.classList.add('no-image');
+    computerNews.appendChild(card);
    }
   });
-  const spoken='Estas são algumas manchetes recentes. '+items.slice(0,5).map((x,i)=>(i+1)+': '+x.title).join('. ');
+  const spoken='Estas são algumas manchetes recentes. '+items.slice(0,4).map((x,i)=>(i+1)+': '+x.title).join('. ');
   $('extraResult').textContent='Atualizado: '+new Date().toLocaleTimeString('pt-BR')+'. '+items.length+' manchetes carregadas.';
-  if(!$('computer').classList.contains('hidden')){ $('computerStatus').textContent='FEED ATUALIZADO · '+items.length+' MANCHETES';renderComputerCard('RESUMO DAS NOTÍCIAS',spoken)}
+  if(!$('computer').classList.contains('hidden')){$('computerStatus').textContent='FEED VISUAL ATUALIZADO';renderComputerCard('NOTÍCIAS',spoken)}
   if(speakIt)reply(spoken);
  }catch(e){
   $('newsList').textContent='Não consegui carregar o feed agora. Verifique a conexão e tente novamente.';
-  if($('computerNews'))$('computerNews').innerHTML='<div class="computer-empty">Não foi possível carregar o feed. Confira sua conexão e tente atualizar.</div>';
+  if(computerNews)computerNews.innerHTML='<div class="computer-empty">Feed indisponível no momento.</div>';
   if(speakIt)reply('Não consegui consultar as notícias neste momento.');
  }
 }
