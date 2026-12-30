@@ -284,7 +284,7 @@ function message(text,type='jarvis'){
  $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
 }
 function reply(text){message(text);say(text)}
-function clearChat(){$('chat').innerHTML=''}
+function clearChat(){$('chat').innerHTML='';localStorage.removeItem('jarvis_history')}
 function openApp(app){
  const urls={spotify:'https://open.spotify.com/',youtube:'https://youtube.com/',whatsapp:'https://wa.me/',instagram:'https://instagram.com/',google:'https://google.com/',maps:'https://maps.google.com/',discord:'https://discord.com/app',github:'https://github.com/'};
  if(urls[app])window.open(urls[app],'_blank','noopener');
@@ -365,7 +365,7 @@ async function askAI(promptText){
  try{
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
    method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, assistente virtual. Responda em português brasileiro, de forma natural, direta e breve. Não diga que fez algo que não pode executar.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return [...history.slice(-10),{role:'user',parts:[{text:promptText}]}]})(),generationConfig:{temperature:.3,maxOutputTokens:120,candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL'}}})
+   body:JSON.stringify({systemInstruction:{parts:[{text:'Você é JARVIS, assistente virtual. Responda em português brasileiro, de forma natural, direta e breve. Não diga que fez algo que não pode executar.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.3,maxOutputTokens:120,candidateCount:1,thinkingConfig:{thinkingLevel:'MINIMAL'}}})
   });
   const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Erro na API');
   if(current!==requestNumber)return;
