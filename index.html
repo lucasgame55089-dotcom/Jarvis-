@@ -711,7 +711,44 @@ function goHome(){showPage('home',document.querySelector('nav button[data-page="
 function openSettings(){showPage('settings',document.querySelector('nav button[data-page="settings"]'));reply('Abrindo ajustes.')}
 function goBack(){const pages=['home','apps','tools','vision','holo3d','settings'];const current=pages.find(p=>!$(p).classList.contains('hidden'));if(current&&current!=='home'){goHome();return}goHome()}
 function setPageVoice(page){showPage(page,document.querySelector('nav button[data-page="settings"]'));reply('Abrindo '+({home:'central',apps:'aplicativos',tools:'ferramentas',vision:'visão global',holo3d:'holograma 3D',settings:'ajustes'}[page]||page)+'.')}
-function safeMath(t){let x=t.toLowerCase().replace(/quanto é|calcule|calcular|resultado de|por favor/g,'').replace(/mais/g,'+').replace(/menos/g,'-').replace(/vezes|multiplicado por/g,'*').replace(/dividido por/g,'/').replace(/vírgula/g,'.').replace(/,/g,'.').replace(/[^0-9+*/().%\-\s]/g,'').trim();if(!x)return null;try{const a=x.match(/\d+(?:\.\d+)?|[()+*/%\-]/g)||[];let i=0;function f(){const t=a[i++];if(t==='('){const v=e();if(a[i++]!==')')throw Error();return v}if(t==='-')return-f();const n=Number(t);if(!Number.isFinite(n))throw Error();return n}function m(){let v=f();while(['*','/','%'].includes(a[i])){const o=a[i++],n=f();v=o==='*'?v*n:o==='/'?v/n:v%n}return v}function e(){let v=m();while(['+','-'].includes(a[i])){const o=a[i++],n=m();v=o==='+'?v+n:v-n}return v}const v=e();return i===a.length&&Number.isFinite(v)?v:null}catch{return null}}
+function safeMath(raw){
+ let x=String(raw||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ x=x.replace(/quanto e|qual e|calcule|calcular|resultado de|resolva|por favor|jarvis|a conta|conta/g,' ');
+ x=x.replace(/multiplicado por|vezes|multiplied by/g,'*').replace(/dividido por|dividido/g,'/').replace(/mais/g,'+').replace(/menos/g,'-').replace(/elevado a/g,'^');
+ x=x.replace(/(\\d)\\s*[x×]\\s*(?=\\d)/g,'$1*').replace(/,/g,'.');
+ x=x.replace(/[^0-9+*/().%\\-\\s]/g,' ').replace(/\\s+/g,' ').trim();
+ if(!x)return null;
+ try{
+  const tokens=x.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g)||[];
+  if(!tokens.length||tokens.join('').length!==x.replace(/\\s/g,'').length)return null;
+  let i=0;
+  function factor(){
+   const token=tokens[i++];
+   if(token==='('){const value=expression();if(tokens[i++]!==')')throw Error('parenthesis');return value}
+   if(token==='-')return-factor();
+   if(token==='+')return factor();
+   const value=Number(token);if(!Number.isFinite(value))throw Error('number');return value;
+  }
+  function term(){
+   let value=factor();
+   while(['*','/','%'].includes(tokens[i])){
+    const op=tokens[i++],next=factor();
+    if((op==='/'||op==='%')&&next===0)throw Error('zero');
+    value=op==='*'?value*next:op==='/'?value/next:value%next;
+   }
+   return value;
+  }
+  function expression(){
+   let value=term();
+   while(['+','-'].includes(tokens[i])){
+    const op=tokens[i++],next=term();value=op==='+'?value+next:value-next;
+   }
+   return value;
+  }
+  const result=expression();
+  return i===tokens.length&&Number.isFinite(result)?Number(result.toFixed(8)):null;
+ }catch{return null}
+}
 function unitConvertVoice(raw){const m=raw.match(/([0-9]+(?:[.,][0-9]+)?)\s*(km|m|cm|mm|kg|g|c|f)\b/i);if(!m){reply('Diga o valor e a unidade, por exemplo: dez quilômetros.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase(),map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};reply(v+' '+u+' equivalem a '+map[u]+'.')}
 function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, buscar músicas, consultar notícias e clima, criar notas, temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma, procurar webcams públicas e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; temporizador de cinco minutos; exploda as peças; abra a visão global.')}
 function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
@@ -816,7 +853,7 @@ function sendCommand(spokenText){
  if(has('ano atual')){reply('Estamos em '+new Date().getFullYear()+'.');return} // 93
  if(has('recarregar jarvis','atualizar sistema')){reply('Atualizando a interface.');setTimeout(()=>location.reload(),900);return} // 94
  if(has('voltar ao inicio','voltar para central')){setPageVoice('home');return} // 95
- if(has('calcular','quanto e')){const n=safeMath(cmd);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return}
+ if(has('calcular','quanto e','quanto vale','resolva','raiz quadrada de')){const n=safeMath(cmd);reply(n===null?'Não consegui interpretar essa conta. Tente dizer: quanto é 5 vezes 5.':'O resultado é '+n+'.');return}
  if(has('calculadora')){askNext({type:'math'},'Diga a conta que deseja calcular.');return} // 96
  if(has('abrir camera publica','ver cameras de rua')){setPageVoice('vision');reply('Use uma fonte de webcam pública e autorizada.');return} // 97
  if(has('status da bateria','nivel da bateria')){reply('Nível de bateria: '+$('battery').textContent+'.');return} // 98
