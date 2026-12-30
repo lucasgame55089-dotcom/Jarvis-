@@ -50,6 +50,45 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(85,220,255,.1)}
 .bottom-note{font-size:10px;color:#66869a;text-align:center;margin:15px 0}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding-top:25px}.core-wrap{height:255px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Interface refinada: hierarquia, espaçamento e adaptação mobile */
+:root{--bg:#020812;--panel:rgba(7,23,40,.88);--line:rgba(74,203,255,.22);--cyan:#65e3ff;--blue:#168bd2;--muted:#91adbf;--green:#80f4c4}
+body{background:radial-gradient(ellipse at 50% -8%,rgba(16,93,139,.34),transparent 42%),linear-gradient(160deg,#061426 0%,#020812 62%,#030914 100%);letter-spacing:.1px}
+header{height:66px;padding:0 max(16px,calc((100vw - 760px)/2));border-bottom-color:rgba(91,206,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.brand{font-size:16px;letter-spacing:3.4px}
+.status{padding:7px 10px;border:1px solid rgba(118,240,189,.18);border-radius:30px;background:rgba(23,90,75,.12);font-size:9px}
+main{padding:18px 14px 110px}
+nav{position:sticky;top:66px;z-index:8;margin:0 -2px 15px;padding:9px 2px 12px;background:linear-gradient(180deg,rgba(3,9,20,.96),rgba(3,9,20,.82));backdrop-filter:blur(12px)}
+nav button{flex:1;min-width:max-content;padding:11px 13px;border-radius:10px;background:rgba(9,29,49,.88);font-size:10px;font-weight:700;letter-spacing:.8px}
+nav button.active{box-shadow:0 0 18px rgba(20,160,220,.2),inset 0 0 12px rgba(74,210,255,.12)}
+.panel{position:relative;margin-bottom:14px;padding:17px;border-radius:17px;border-color:rgba(83,190,235,.19);box-shadow:0 14px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025)}
+.panel h2{display:flex;align-items:center;gap:9px;margin:0 0 15px;font-size:11px;letter-spacing:1.6px}
+.panel h2:before{content:"";display:inline-block;width:3px;height:13px;border-radius:4px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero{padding:19px 14px 21px;background:radial-gradient(ellipse at 50% 42%,rgba(12,89,130,.18),transparent 56%),linear-gradient(150deg,rgba(9,31,52,.96),rgba(3,15,29,.96))}
+.core-wrap{height:220px}
+.core{width:154px;height:154px}
+.core-inner{width:104px;height:104px;font-size:22px}
+.hero .eyebrow{font-size:9px;letter-spacing:2.1px}
+.hero p{max-width:320px;margin:10px auto 16px}
+.btn{min-height:42px;border-radius:11px;padding:11px 13px;font-size:11px;font-weight:700;letter-spacing:.45px;border-color:rgba(80,190,235,.22);background:linear-gradient(145deg,rgba(13,43,68,.96),rgba(6,25,43,.96))}
+.btn.primary{background:linear-gradient(135deg,#087eaf,#07517d);box-shadow:0 5px 18px rgba(0,133,190,.17)}
+.mic{min-height:48px;letter-spacing:1px}
+.grid{gap:9px}
+.grid .btn{min-height:58px;line-height:1.35}
+input{min-height:45px;border-radius:11px;background:rgba(2,12,23,.88);border-color:rgba(76,175,220,.2);font-size:13px}
+.chat{height:245px;padding:13px;background:rgba(1,8,17,.7);border-color:rgba(76,175,220,.15)}
+.msg{padding:8px 10px;border-radius:10px;background:rgba(14,42,63,.32);font-size:12px}
+.msg.user{background:rgba(9,76,111,.2)}
+.msg.jarvis{background:rgba(15,76,61,.14)}
+.metric{padding:11px 1px;font-size:12px}
+.pill{font-weight:700;letter-spacing:.5px}
+.sub{font-size:11px;line-height:1.6}
+.bottom-note{margin-top:20px;letter-spacing:1.2px}
+#tools .grid .btn,#apps .grid .btn{display:flex;align-items:center;justify-content:center;gap:6px}
+#settings input{margin:7px 0 13px}
+@media(max-width:390px){main{padding-left:10px;padding-right:10px}.panel{padding:14px}.core-wrap{height:205px}.core{width:144px;height:144px}.core-inner{width:98px;height:98px}nav{gap:5px}nav button{padding:10px 11px;font-size:9px}}
+@media(min-width:600px){main{padding-top:22px}.hero{padding-top:25px}.core-wrap{height:250px}}
+
 </style>
 </head>
 <body>
@@ -116,7 +155,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(85,220,255,.1)}
 <section id="settings" class="hidden">
 <div class="panel"><h2>CONFIGURAÇÕES DE IA</h2>
 <label class="sub" for="apiKey">Chave da API Gemini</label><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave privada">
-<label class="sub" for="model">Modelo Gemini</label><input id="model" value="gemini-2.5-flash">
+<label class="sub" for="model">Modelo Gemini</label><input id="model" value="gemini-3.5-flash">
 <button class="btn primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
 <p class="sub">A chave fica no armazenamento deste navegador. Não publique uma chave em repositório público; para um app distribuído, use um servidor intermediário.</p>
 <button class="btn" onclick="toggleSpeech()">Ativar/desativar voz</button>
@@ -216,7 +255,7 @@ function startVoice(){
  try{recognition.start()}catch{$('status').textContent='● SISTEMA ONLINE'}
 }
 async function askAI(promptText){
- const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-2.5-flash';
+ const key=localStorage.getItem('jarvis_key'),model=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
  if(aiController)aiController.abort();aiController=new AbortController();const current=++requestNumber;
  $('status').textContent='● PROCESSANDO';
@@ -259,7 +298,7 @@ window.addEventListener('offline',()=>$('network').textContent='Sem conexão');
 if(navigator.getBattery){
  navigator.getBattery().then(b=>{const update=()=>$('battery').textContent=Math.round(b.level*100)+'%'+(b.charging?' • carregando':'');update();b.addEventListener('levelchange',update);b.addEventListener('chargingchange',update)}).catch(()=>$('battery').textContent='Indisponível');
 }else{$('battery').textContent='Não suportado'}
-$('model').value=localStorage.getItem('jarvis_model')||'gemini-2.5-flash';
+$('model').value=localStorage.getItem('jarvis_model')||'gemini-3.5-flash';
 </script>
 </body>
 </html>
