@@ -806,7 +806,10 @@ async function askAI(promptText){
  const timeoutId=setTimeout(()=>{timedOut=true;controller.abort()},30000);
  $('status').textContent='● PENSANDO...';
  try{
-  const requestBody={systemInstruction:{parts:[{text:'Você é J.A.R.V.I.S., um assistente pessoal tecnológico, calmo, preciso e elegante. Fale em português brasileiro natural, com respostas curtas e úteis. Trate o usuário com respeito, sem exagerar em formalidade. Priorize rapidez. Não invente resultados nem diga que executou ações que o aplicativo não realizou. Quando não souber, seja transparente.'}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-10)})(),generationConfig:{temperature:.25,maxOutputTokens:110,candidateCount:1}};
+  const memoryContext=(()=>{const items=getJarvisMemory();return items.length?items.slice(-12).map(x=>x.text).join(' | '):'Nenhuma memória pessoal salva.'})();
+  const nowContext=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});
+  const systemPrompt='Você é J.A.R.V.I.S., assistente pessoal tecnológico, calmo, preciso e elegante. Converse em português brasileiro natural, com respostas claras e úteis. Entenda o contexto das últimas mensagens e evite repetir perguntas já respondidas. Use a memória local apenas quando for relevante; ela é informação fornecida pelo usuário e pode estar desatualizada. Se perguntarem sobre fatos atuais, notícias, preços ou resultados recentes, não invente: diga que precisa consultar a web e sugira a pesquisa apropriada. Você não navega na internet automaticamente nesta versão. Nunca afirme que abriu aplicativos, alterou configurações ou executou ações sem confirmação real do navegador. Explique limitações de permissões com clareza. Data e hora local: '+nowContext+'. Memória local: '+memoryContext+'.';
+  const requestBody={systemInstruction:{parts:[{text:systemPrompt}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-14)})(),generationConfig:{temperature:.35,maxOutputTokens:220,candidateCount:1}};
   let r,data={},lastError=null;
   // Erros 5xx costumam ser temporários. Faz até 3 tentativas sem pedir novo comando.
   for(let attempt=0;attempt<3;attempt++){
@@ -922,6 +925,24 @@ function worldClock(){const city=prompt('Fuso horário IANA (ex.: America/New_Yo
 
 let lastJarvisReply='Sistemas online.',pendingVoiceTask=null,pomodoroActive=false,visualMotion=true,highContrast=false,uiZoom=1,uiFont=13;
 function voiceOpen(url,label){window.open(url,'_blank','noopener');reply('Abrindo '+label+'.')}
+
+async function wikipediaSummary(query){
+ const q=String(query||'').trim();if(!q){reply('Diga o assunto que deseja consultar.');return}
+ reply('Consultando a enciclopédia sobre '+q+'.');
+ try{
+  const url='https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.replace(/\s+/g,'_'));
+  const r=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!r.ok)throw new Error('Resumo não encontrado');
+  const d=await r.json();
+  const summary=d.extract||'Não encontrei um resumo em português.';
+  reply((d.title?d.title+'. ':'')+summary.slice(0,1000));
+  if(d.content_urls?.desktop?.page)renderComputerCard('WIKIPÉDIA · '+(d.title||q),summary.slice(0,600),d.thumbnail?.source);
+ }catch{
+  reply('Não consegui obter o resumo agora. Vou abrir uma pesquisa para você.');
+  window.open('https://pt.wikipedia.org/wiki/Especial:Pesquisar?search='+encodeURIComponent(q),'_blank','noopener');
+ }
+}
+
 function voiceSearch(base,q,label){q=(q||'').trim();if(!q){pendingVoiceTask={type:'search',base,label};reply('O que devo pesquisar?');return}voiceOpen(base+encodeURIComponent(q),label+' para '+q)}
 function askNext(task,promptText){pendingVoiceTask=task;reply(promptText)}
 function durationFrom(t){const words={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,meia:30};const normalized=String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const m=normalized.match(/(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|meia)\s*(segundos?|seg|minutos?|min|horas?|h)\b/i);if(!m)return 0;const raw=m[1],n=Number.isFinite(Number(raw.replace(',','.')))?Number(raw.replace(',','.')):(words[raw]||0),u=m[2].toLowerCase();return Math.round(n*(u.startsWith('h')?3600:u.startsWith('m')?60:1))}
@@ -1011,8 +1032,8 @@ function safeMath(raw){
  }catch{return null}
 }
 function unitConvertVoice(raw){const m=raw.match(/([0-9]+(?:[.,][0-9]+)?)\s*(km|m|cm|mm|kg|g|c|f)\b/i);if(!m){reply('Diga o valor e a unidade, por exemplo: dez quilômetros.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase(),map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};reply(v+' '+u+' equivalem a '+map[u]+'.')}
-function showHelp(){reply('Posso abrir aplicativos, pesquisar na internet, buscar músicas, consultar notícias e clima, criar notas, lembretes e memória local, temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma, procurar webcams públicas e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; lembre que prefiro respostas curtas; o que você lembra de mim; me lembre de beber água em dez minutos; listar lembretes; temporizador de cinco minutos; exploda as peças; abra a visão global. Os lembretes avisam enquanto o JARVIS estiver aberto.')}
-function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='reminder'){createReminderFromText(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
+function showHelp(){reply('Posso conversar mantendo o contexto, usar memória local, consultar resumos da Wikipédia, abrir pesquisas na internet, ler notícias, consultar clima, abrir aplicativos, buscar músicas, criar notas e lembretes, usar temporizadores e cronômetros, calcular, converter unidades, abrir rotas, controlar o holograma e mostrar o diagnóstico. Exemplos: abra o Spotify; pesquise sobre planetas; anote comprar pão; lembre que prefiro respostas curtas; o que você lembra de mim; me lembre de beber água em dez minutos; listar lembretes; temporizador de cinco minutos; exploda as peças; abra a visão global. Os lembretes avisam enquanto o JARVIS estiver aberto.')}
+function handlePendingVoice(t){const p=pendingVoiceTask;pendingVoiceTask=null;if(!p)return false;if(p.type==='note'){addVoiceNote(t);return true}if(p.type==='reminder'){createReminderFromText(t);return true}if(p.type==='timer'){const n=durationFrom(t);if(n)startVoiceTimer(n);else reply('Não entendi o tempo. Tente dizer cinco minutos.');return true}if(p.type==='search'){voiceSearch(p.base,t,p.label);return true}if(p.type==='wiki'){wikipediaSummary(t);return true}if(p.type==='translate'){voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(t)+'&op=translate','tradução');return true}if(p.type==='route'){voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(t),'rota');return true}if(p.type==='world'){worldClockByName(t);return true}if(p.type==='qr'){voiceOpen('https://quickchart.io/qr?size=280&text='+encodeURIComponent(t),'QR Code');return true}if(p.type==='math'){const n=safeMath(t);reply(n===null?'Não consegui interpretar a conta.':'O resultado é '+n+'.');return true}return false}
 function sendCommand(spokenText){
  const cmd=(spokenText||$('command')?.value||'').trim();if(!cmd)return;if($('command'))$('command').value='';message(cmd,'user');
  const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^jarvis\s+/,'').trim();
@@ -1042,6 +1063,8 @@ function sendCommand(spokenText){
  if(has('abrir google')){voiceOpen('https://google.com/','Google');return} // 10
  if(has('abrir mapas','abrir maps')){voiceOpen('https://maps.google.com/','Google Maps');return} // 11
  if(has('pesquisar na internet','pesquise sobre','pesquisar sobre','buscar na web')){voiceSearch('https://www.google.com/search?q=',cmd.replace(/pesquisar na internet|pesquise sobre|pesquisar sobre|buscar na web/ig,''),'pesquisa');return} // 12
+ if(has('pesquisar agora','busque na web','procure na web','pesquisa na web')){const q=cmd.replace(/pesquisar agora|busque na web|procure na web|pesquisa na web/ig,'').trim();if(q)voiceOpen('https://www.google.com/search?q='+encodeURIComponent(q),'pesquisa na web');else askNext({type:'search',base:'https://www.google.com/search?q=',label:'pesquisa na web'},'O que deseja pesquisar na internet?');return}
+ if(has('resumo da wikipedia','consultar wikipedia','o que diz a wikipedia')){const q=cmd.replace(/resumo da wikipedia|consultar wikipedia|o que diz a wikipedia/ig,'').trim();if(q)wikipediaSummary(q);else askNext({type:'wiki'},'Qual assunto deseja consultar?');return}
  if(has('wikipedia','enciclopedia')){voiceSearch('https://pt.wikipedia.org/wiki/Especial:Pesquisar?search=',cmd.replace(/wikipedia|enciclopedia|pesquisar/ig,''),'Wikipedia');return} // 13
  if(has('traduzir','traduza')){const q=cmd.replace(/traduzir|traduza/ig,'').trim();if(q)voiceOpen('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(q)+'&op=translate','tradução');else askNext({type:'translate'},'Diga o texto que deseja traduzir.');return} // 14
  if(has('rota para','como chegar','ir para')){const q=cmd.replace(/rota para|como chegar|ir para/ig,'').trim();if(q)voiceOpen('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q),'rota');else askNext({type:'route'},'Qual é o destino?');return} // 15
