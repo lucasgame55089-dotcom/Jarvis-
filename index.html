@@ -457,9 +457,12 @@ body.computer-mode .computer-news-card:after{bottom:27px!important}
 <section id="settings" class="hidden">
 <div class="panel"><h2>CONFIGURAÇÕES DE IA</h2>
 <label class="sub" for="apiKey">Chave da API Gemini</label><input id="apiKey" type="password" autocomplete="off" placeholder="Cole sua chave privada">
-<label class="sub" for="model">Modelo Gemini</label><input id="model" value="gemini-3.5-flash">
+<label class="sub" for="aiFastModel">Modelo rápido (uso cotidiano)</label><input id="aiFastModel" value="gemini-3.5-flash" autocomplete="off">
+<label class="sub" for="aiPowerModel">Modelo avançado (perguntas difíceis)</label><input id="aiPowerModel" placeholder="Informe um modelo gratuito disponível na sua conta" autocomplete="off">
+<label class="sub" for="aiMode">Seleção de inteligência</label><select id="aiMode" style="width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#041322;color:#effaff;margin:7px 0 10px"><option value="auto">Automático: escolhe conforme a pergunta</option><option value="fast">Rápido: prioriza velocidade</option><option value="deep">Avançado: usa o modelo avançado</option></select>
 <button class="btn primary" onclick="saveSettings()">SALVAR CONFIGURAÇÕES</button>
-<p class="sub">A chave fica salva apenas neste navegador. Não compartilhe sua chave. As funções locais não precisam de chave de IA.</p>
+<p class="sub">Modo híbrido: perguntas simples usam o modelo rápido; tarefas complexas podem usar o avançado. Se o campo avançado ficar vazio, ele usa o modelo rápido. Para não pagar, use uma chave do nível gratuito e mantenha o faturamento desativado no projeto. Cotas gratuitas podem acabar.</p>
+<p class="sub">A chave fica salva apenas neste navegador. Não compartilhe sua chave. Os comandos locais não precisam de IA.</p>
 <button class="btn" onclick="toggleSpeech()">Ativar/desativar voz</button>
 <label class="sub" for="voiceChoice">Voz do dispositivo</label>
 <select id="voiceChoice" onchange="saveVoiceChoice()" style="width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#041322;color:#effaff;margin:7px 0 10px">
@@ -768,8 +771,11 @@ async function weather(){
  },()=>reply('Não foi possível obter a localização.'),{timeout:10000,maximumAge:300000});
 }
 function saveSettings(){
- const model=$('model').value.trim(),key=$('apiKey').value.trim();if(!model){reply('Informe o modelo da IA.');return}
- localStorage.setItem('jarvis_model',model);if(key)localStorage.setItem('jarvis_key',key);reply('Configurações salvas neste navegador.');
+ const fast=$('aiFastModel').value.trim(),power=$('aiPowerModel').value.trim(),mode=$('aiMode').value,key=$('apiKey').value.trim();
+ if(!fast){reply('Informe o modelo rápido da IA.');return}
+ localStorage.setItem('jarvis_model',fast);localStorage.setItem('jarvis_power_model',power);localStorage.setItem('jarvis_ai_mode',mode);
+ if(key)localStorage.setItem('jarvis_key',key);
+ reply('Configurações híbridas salvas neste navegador. O modo automático selecionará o modelo conforme a complexidade.');
 }
 function toggleSpeech(){
  speechOn=!speechOn;if(!speechOn&&'speechSynthesis'in window)speechSynthesis.cancel();
@@ -796,8 +802,16 @@ function startVoice(){
  listen();reply('Estou ouvindo. Pode falar.');
 }
 
+function chooseJarvisModel(promptText){
+ const fast=(localStorage.getItem('jarvis_model')||'gemini-3.5-flash').trim();
+ const power=(localStorage.getItem('jarvis_power_model')||'').trim();
+ const mode=localStorage.getItem('jarvis_ai_mode')||'auto';
+ const complex=/(explique detalhadamente|passo a passo|compare|analise|analise|planeje|crie um projeto|program(a|e|ar)|c[oó]digo|depure|debug|arquitetura|estrat[eé]gia|vantagens e desvantagens|em profundidade|complex[oa])/i.test(promptText)||String(promptText||'').length>420;
+ const usePower=!!power&&(mode==='deep'||(mode==='auto'&&complex));
+ return {model:usePower?power:fast,deep:usePower};
+}
 async function askAI(promptText){
- const key=localStorage.getItem('jarvis_key'),model=(localStorage.getItem('jarvis_model')||'gemini-3.5-flash').trim();
+ const key=localStorage.getItem('jarvis_key'),choice=chooseJarvisModel(promptText),model=choice.model;
  if(!key){reply('Configure sua chave Gemini na aba Ajustes para usar a inteligência artificial.');return}
  if(!navigator.onLine){reply('Sem conexão com a internet.');return}
  if(aiController)aiController.abort();
@@ -809,7 +823,8 @@ async function askAI(promptText){
   const memoryContext=(()=>{const items=getJarvisMemory();return items.length?items.slice(-12).map(x=>x.text).join(' | '):'Nenhuma memória pessoal salva.'})();
   const nowContext=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});
   const systemPrompt='Você é J.A.R.V.I.S., assistente pessoal tecnológico, calmo, preciso e elegante. Converse em português brasileiro natural, com respostas claras e úteis. Entenda o contexto das últimas mensagens e evite repetir perguntas já respondidas. Use a memória local apenas quando for relevante; ela é informação fornecida pelo usuário e pode estar desatualizada. Se perguntarem sobre fatos atuais, notícias, preços ou resultados recentes, não invente: diga que precisa consultar a web e sugira a pesquisa apropriada. Você não navega na internet automaticamente nesta versão. Nunca afirme que abriu aplicativos, alterou configurações ou executou ações sem confirmação real do navegador. Explique limitações de permissões com clareza. Data e hora local: '+nowContext+'. Memória local: '+memoryContext+'.';
-  const requestBody={systemInstruction:{parts:[{text:systemPrompt}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-14)})(),generationConfig:{temperature:.35,maxOutputTokens:220,candidateCount:1}};
+  const reasoningHint=choice.deep?'Para esta solicitação, avalie cuidadosamente os requisitos, confira a coerência da resposta e organize a solução em etapas claras. Não exponha raciocínio interno; apresente apenas conclusões e justificativas úteis.':'Responda de forma direta e eficiente, sem perder precisão.';
+  const requestBody={systemInstruction:{parts:[{text:systemPrompt+' '+reasoningHint}]},contents:(()=>{let history=[];try{history=JSON.parse(localStorage.getItem('jarvis_history')||'[]')}catch{}return history.slice(-14)})(),generationConfig:{temperature:choice.deep?.25:.35,maxOutputTokens:choice.deep?520:220,candidateCount:1}};
   let r,data={},lastError=null;
   // Erros 5xx costumam ser temporários. Faz até 3 tentativas sem pedir novo comando.
   for(let attempt=0;attempt<3;attempt++){
