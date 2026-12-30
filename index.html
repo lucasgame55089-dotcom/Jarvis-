@@ -179,6 +179,42 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 .quick-nav{display:flex;gap:8px;margin:-4px 0 14px;position:relative;z-index:7}
 .quick-nav .btn{display:inline-flex!important;flex:1;justify-content:center;padding:10px 8px;font-size:10px}
 @media(max-width:390px){.quick-nav{gap:5px}.quick-nav .btn{font-size:9px;padding:10px 5px}nav button{font-size:9px!important}}
+
+/* Modo Computador: desktop cinematográfico com cartões contextuais */
+#computer{max-width:1100px;margin:0 auto}
+.computer-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px 18px}
+.computer-kicker,.computer-core-head,.computer-core-foot,.computer-story-tag{font:9px monospace;letter-spacing:2px;color:#82b9df}
+.computer-top h1{font-size:clamp(19px,4vw,30px);letter-spacing:3px;margin:7px 0;color:#d8edff}
+.computer-clock{font:clamp(18px,3vw,27px) monospace;color:#bfe5ff;text-shadow:0 0 14px #438fca}
+.computer-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:12px;align-items:start}
+.computer-core{min-height:410px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(20,101,157,.25),transparent 53%),linear-gradient(145deg,#071a30,#020812)}
+.computer-core-head{width:100%;display:flex;justify-content:space-between}
+.computer-orb{width:clamp(160px,27vw,245px);aspect-ratio:1;border:1px solid rgba(108,205,255,.65);border-radius:50%;display:grid;place-items:center;position:relative;margin:25px auto;box-shadow:0 0 30px rgba(36,160,230,.22),inset 0 0 30px rgba(40,153,230,.18);animation:computerPulse 3s ease-in-out infinite}
+.computer-orb:before,.computer-orb:after{content:"";position:absolute;inset:-15px;border:1px dashed rgba(115,205,255,.45);border-radius:50%;animation:spin 18s linear infinite}
+.computer-orb:after{inset:-29px;border-style:solid;border-color:rgba(115,205,255,.15);border-left-color:transparent;border-right-color:transparent;animation-direction:reverse;animation-duration:12s}
+.computer-orb-inner{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#8ceaff,#146a9d 38%,#061b35 76%);font-size:clamp(45px,9vw,75px);font-weight:200;color:white;text-shadow:0 0 25px #fff;box-shadow:0 0 35px rgba(67,190,255,.65)}
+.computer-core-foot{margin:0 0 10px}.computer-core-foot span{color:#9beaff}
+.computer-response{width:100%;min-height:62px;padding:12px;border-top:1px solid rgba(120,190,235,.13);font-size:13px;line-height:1.55;color:#d6eafa}
+.computer-side{display:grid;gap:12px}.computer-panel{margin:0;min-width:0}
+.computer-news{display:grid;gap:8px}
+.computer-news-card{display:grid;grid-template-columns:82px 1fr;gap:9px;padding:8px;border:1px solid rgba(115,185,230,.14);border-radius:10px;background:rgba(2,10,21,.62);min-height:74px}
+.computer-news-card img{width:82px;height:68px;object-fit:cover;border-radius:7px;background:#0b1c30}
+.computer-news-card a{color:#c8e7ff;text-decoration:none;font-size:11px;line-height:1.4;font-weight:700}
+.computer-news-card small{display:block;color:#7899b5;font-size:9px;margin-top:5px}
+.computer-empty{padding:15px;border:1px dashed rgba(120,190,235,.18);border-radius:10px;color:#86a6c0;font-size:11px;line-height:1.5}
+.computer-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.computer-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.computer-actions .btn{font-size:9px}
+.computer-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.computer-story{display:flex;gap:10px;min-height:110px;padding:10px;border:1px solid rgba(115,185,230,.16);border-radius:12px;background:linear-gradient(135deg,rgba(12,35,58,.82),rgba(2,10,21,.92));overflow:hidden}
+.computer-story img{width:90px;height:90px;object-fit:cover;border-radius:8px;background:#0b1c30}
+.computer-story-content{min-width:0}
+.computer-story-tag{font-size:8px;letter-spacing:1.2px}
+.computer-story h3{font-size:12px;margin:7px 0;color:#d8efff}
+.computer-story p{font-size:10px;line-height:1.5;color:#94aec5;margin:0;overflow-wrap:anywhere}
+@keyframes computerPulse{50%{box-shadow:0 0 45px rgba(36,160,230,.4),inset 0 0 42px rgba(40,153,230,.3)}}
+@media(max-width:680px){.computer-grid{grid-template-columns:1fr}.computer-core{min-height:340px}.computer-side{grid-template-columns:1fr}.computer-bottom{align-items:flex-start;flex-direction:column}.computer-actions{justify-content:flex-start}.computer-top{align-items:flex-start}.computer-clock{padding-top:10px}}
+
 </style>
 </head>
 <body>
@@ -191,6 +227,7 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 <button data-page="vision" onclick="showPage('vision',this)">VISÃO GLOBAL</button>
 <button data-page="holo3d" onclick="showPage('holo3d',this)">HOLOGRAMA 3D</button>
 <button data-page="settings" onclick="showPage('settings',this)">AJUSTES</button>
+<button data-page="computer" onclick="enterComputer()">MODO COMPUTADOR</button>
 </nav>
 <div class="quick-nav">
  <button class="btn" onclick="goHome()">⌂ INÍCIO</button>
@@ -221,6 +258,27 @@ body.high-contrast{filter:contrast(1.35) brightness(1.08)}
 <div class="metric"><span>Modo gamer</span><span id="gameStatus" class="pill">DESLIGADO</span></div>
 <div class="metric"><span>Conexão</span><span id="network">Verificando...</span></div>
 </div>
+</section>
+
+<section id="computer" class="hidden">
+ <div class="computer-top">
+  <div><div class="computer-kicker">STARK INDUSTRIES / J.A.R.V.I.S.</div><h1>COMPUTER INTERFACE</h1><div class="sub" id="computerStatus">SISTEMAS ONLINE · AGUARDANDO COMANDO</div></div>
+  <div class="computer-clock" id="computerClock">--:--:--</div>
+ </div>
+ <div class="computer-grid">
+  <div class="computer-core panel">
+   <div class="computer-core-head"><span>NEURAL NETWORK</span><span id="computerListening">STANDBY</span></div>
+   <div class="computer-orb"><div class="computer-orb-inner">J</div><i></i><b></b></div>
+   <div class="computer-core-foot">J.A.R.V.I.S. <span>●</span> PERSONAL AI</div>
+   <div class="computer-response" id="computerResponse">Aguardando sua solicitação.</div>
+  </div>
+  <div class="computer-side">
+   <div class="panel computer-panel"><h2>LIVE NEWS / BRASIL</h2><div id="computerNews" class="computer-news"><div class="computer-empty">Notícias serão carregadas ao entrar no Modo Computador.</div></div></div>
+   <div class="panel computer-panel"><h2>INFORMAÇÕES DO SISTEMA</h2><div class="metric"><span>CONEXÃO</span><span id="computerNetwork">—</span></div><div class="metric"><span>BATERIA</span><span id="computerBattery">—</span></div><div class="metric"><span>HORA LOCAL</span><span id="computerTime">—</span></div></div>
+  </div>
+ </div>
+ <div class="panel computer-bottom"><div><h2>VOICE CHANNEL</h2><p class="sub" id="computerCaption">Fale naturalmente. O JARVIS exibirá cartões de informação enquanto responde.</p></div><div class="computer-actions"><button class="btn primary" onclick="startVoice()">🎙 MICROFONE</button><button class="btn" onclick="loadNews(true)">↻ ATUALIZAR NOTÍCIAS</button><button class="btn" onclick="exitComputer()">SAIR DO MODO COMPUTADOR</button></div></div>
+ <div class="panel"><h2>VISUAL FEED / RESPOSTAS</h2><div id="computerFeed" class="computer-feed"><div class="computer-empty">As respostas e os assuntos mencionados aparecerão aqui em cartões.</div></div></div>
 </section>
 
 <section id="apps" class="hidden">
@@ -471,8 +529,22 @@ async function startHoloCamera(){
 function processHoloGestures(){if(!holoStream||!holoLandmarker)return;const v=$('holoCamera'),now=performance.now();if(v.readyState>=2&&v.currentTime!==holoLastVideoTime&&now-holoLastDetectAt>=80){holoLastVideoTime=v.currentTime;holoLastDetectAt=now;try{const hands=holoLandmarker.detectForVideo(v,now).landmarks||[];if(hands.length>=2){const a=hands[0][9],b=hands[1][9],dist=Math.hypot(a.x-b.x,a.y-b.y),target=THREE.MathUtils.clamp((dist-.18)/.48,0,1);holoExplodeAmount+=(target-holoExplodeAmount)*.32;holoExploded=holoExplodeAmount>.5;$('holo3dExplode').textContent=holoExploded?'RECOLHER PEÇAS':'EXPLODIR PEÇAS';if(now-holoLastStatusAt>250){$('holo3dStatus').textContent='Controle por duas mãos: '+Math.round(holoExplodeAmount*100)+'% de separação.';holoLastStatusAt=now}holoLastX=null;holoLastPinch=null}else if(hands.length===1){const hand=hands[0],x=1-hand[9].x;if(holoLastX!==null)holoCar.rotation.y+=(x-holoLastX)*4;holoLastX=x;const p=Math.hypot(hand[4].x-hand[8].x,hand[4].y-hand[8].y);if(holoLastPinch!==null)holoCar.scale.setScalar(THREE.MathUtils.clamp(holoCar.scale.x+(p-holoLastPinch)*1.5,.7,1.5));holoLastPinch=p}else{holoLastX=null;holoLastPinch=null}}catch{}}requestAnimationFrame(processHoloGestures)}
 function stopHoloCamera(){holoStartToken++;holoCameraStarting=false;if(holoStream)holoStream.getTracks().forEach(t=>t.stop());holoStream=null;holoLandmarker?.close?.();holoLandmarker=null;holoLastX=null;holoLastPinch=null;holoGestureBusy=false;const v=$('holoCamera');if(v){v.pause();v.srcObject=null}$('holoCameraWrap')?.classList.add('hidden');if($('holo3dState'))$('holo3dState').textContent='CORE STANDBY';if($('holo3dStatus'))$('holo3dStatus').textContent='Câmera desligada. Controle por toque continua disponível.'}
 
+function enterComputer(){
+ const b=document.querySelector('nav button[data-page="computer"]');showPage('computer',b);
+ $('computerStatus').textContent='INICIALIZANDO INTERFACE';$('computerListening').textContent=voiceListening?'LISTENING':'STANDBY';
+ updateComputerMetrics();loadNews(false);
+ $('computerResponse').textContent='Interface de computador iniciada. Aguardando sua pergunta.';
+}
+function exitComputer(){showPage('home',document.querySelector('nav button[data-page="home"]'))}
+function updateComputerMetrics(){
+ const now=new Date(),t=now.toLocaleTimeString('pt-BR');
+ if($('computerClock'))$('computerClock').textContent=t;
+ if($('computerTime'))$('computerTime').textContent=t;
+ if($('computerNetwork'))$('computerNetwork').textContent=navigator.onLine?'ONLINE':'OFFLINE';
+ if($('computerBattery'))$('computerBattery').textContent=$('battery')?.textContent||'Indisponível';
+}
 function showPage(page,button){
- ['home','apps','tools','vision','holo3d','settings'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ ['home','apps','tools','vision','holo3d','settings','computer'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
 }
 let jarvisSpeaking=false;
@@ -529,7 +601,18 @@ function message(text,type='jarvis'){
  try{const history=JSON.parse(localStorage.getItem('jarvis_history')||'[]');history.push({role:type==='user'?'user':'model',parts:[{text:String(text).slice(0,1200)}]});localStorage.setItem('jarvis_history',JSON.stringify(history.slice(-12)))}catch{}
  $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;
 }
-function reply(text){lastJarvisReply=String(text);message(text);say(text)}
+function renderComputerCard(title,body,imageUrl){
+ const feed=$('computerFeed');if(!feed)return;
+ const card=document.createElement('article');card.className='computer-story';
+ if(imageUrl&&/^https?:\\/\\//i.test(imageUrl)){const img=document.createElement('img');img.src=imageUrl;img.alt='Imagem relacionada';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
+ const content=document.createElement('div');content.className='computer-story-content';
+ const tag=document.createElement('div');tag.className='computer-story-tag';tag.textContent='J.A.R.V.I.S. / LIVE DISPLAY';
+ const h=document.createElement('h3');h.textContent=String(title||'INFORMAÇÃO').slice(0,100);
+ const p=document.createElement('p');p.textContent=String(body||'').slice(0,650);
+ content.append(tag,h,p);card.appendChild(content);feed.prepend(card);
+ while(feed.children.length>12)feed.lastElementChild.remove();
+}
+function reply(text){lastJarvisReply=String(text);message(text);if(!$('computer')?.classList.contains('hidden')){ $('computerResponse').textContent=String(text);$('computerStatus').textContent='RESPOSTA GERADA';renderComputerCard('RESPOSTA DO ASSISTENTE',text)}say(text)}
 function clearChat(){$('chat').innerHTML='';localStorage.removeItem('jarvis_history')}
 function openApp(app){
  const urls={spotify:'https://open.spotify.com/',youtube:'https://youtube.com/',whatsapp:'https://wa.me/',instagram:'https://instagram.com/',google:'https://google.com/',maps:'https://maps.google.com/',discord:'https://discord.com/app',github:'https://github.com/'};
@@ -667,16 +750,35 @@ let focusMode=false,pomodoroId=null;
 function setExtra(t){$('extraResult').textContent=t;reply(t)}
 async function loadNews(speakIt=false){
  $('newsList').textContent='Consultando manchetes...';
+ if($('computerNews'))$('computerNews').innerHTML='<div class="computer-empty">Buscando notícias recentes...</div>';
  try{
   const feed='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419');
   const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();
   const items=(data.items||[]).slice(0,7);if(!items.length)throw Error('Feed sem manchetes');
   $('newsList').innerHTML='';
-  items.forEach((item,i)=>{const p=document.createElement('p');p.style.cssText='padding:8px 0;border-bottom:1px solid rgba(140,180,220,.1)';const a=document.createElement('a');a.href=item.link;a.target='_blank';a.rel='noopener';a.style.color='#b9dfff';a.textContent=(i+1)+'. '+item.title;p.appendChild(a);$('newsList').appendChild(p)});
+  const computerNews=$('computerNews');if(computerNews)computerNews.innerHTML='';
+  items.forEach((item,i)=>{
+   const title=item.title||'Notícia recente',url=item.link||'#';
+   const p=document.createElement('p');p.style.cssText='padding:8px 0;border-bottom:1px solid rgba(140,180,220,.1)';
+   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.style.color='#b9dfff';a.textContent=(i+1)+'. '+title;p.appendChild(a);$('newsList').appendChild(p);
+   if(computerNews){
+    const card=document.createElement('article');card.className='computer-news-card';
+    const thumb=item.thumbnail||item.enclosure?.link||'';
+    if(thumb&&/^https?:\\/\\//i.test(thumb)){const img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
+    const info=document.createElement('div'),link=document.createElement('a'),meta=document.createElement('small');
+    link.href=url;link.target='_blank';link.rel='noopener';link.textContent=title;meta.textContent='NOTÍCIA / BRASIL · '+(item.pubDate?new Date(item.pubDate).toLocaleDateString('pt-BR'):'AGORA');
+    info.append(link,meta);card.appendChild(info);computerNews.appendChild(card);
+   }
+  });
   const spoken='Estas são algumas manchetes recentes. '+items.slice(0,5).map((x,i)=>(i+1)+': '+x.title).join('. ');
   $('extraResult').textContent='Atualizado: '+new Date().toLocaleTimeString('pt-BR')+'. '+items.length+' manchetes carregadas.';
+  if(!$('computer').classList.contains('hidden')){ $('computerStatus').textContent='FEED ATUALIZADO · '+items.length+' MANCHETES';renderComputerCard('RESUMO DAS NOTÍCIAS',spoken)}
   if(speakIt)reply(spoken);
- }catch(e){$('newsList').textContent='Não consegui carregar o feed agora. Verifique a conexão e tente novamente.';reply('Não consegui consultar as notícias neste momento.')}
+ }catch(e){
+  $('newsList').textContent='Não consegui carregar o feed agora. Verifique a conexão e tente novamente.';
+  if($('computerNews'))$('computerNews').innerHTML='<div class="computer-empty">Não foi possível carregar o feed. Confira sua conexão e tente atualizar.</div>';
+  if(speakIt)reply('Não consegui consultar as notícias neste momento.');
+ }
 }
 function searchWeb(){const q=prompt('O que devo pesquisar?');if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')}
 function searchYouTube(){const q=prompt('Qual vídeo ou canal você procura?');if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener')}
@@ -755,6 +857,9 @@ function sendCommand(spokenText){
  const cmd=(spokenText||$('command')?.value||'').trim();if(!cmd)return;if($('command'))$('command').value='';message(cmd,'user');
  const c=cmd.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^jarvis\s+/,'').trim();
  const has=(...terms)=>terms.some(t=>c.includes(t));
+ if(has('modo computador','abrir computador','iniciar computador','interface de computador')){enterComputer();reply('Modo Computador ativado. Notícias e painéis estão sendo carregados.');return}
+ if(has('sair do modo computador','fechar computador','voltar para central')){exitComputer();reply('Voltando para a central.');return}
+
  if(handlePendingVoice(cmd))return;
  // 100 atalhos de voz organizados por categorias.
  if(has('parar de ouvir','desligar microfone','pausar microfone')){voiceListening=false;try{recognition&&recognition.stop()}catch{};reply('Microfone em espera.');return} // 1
