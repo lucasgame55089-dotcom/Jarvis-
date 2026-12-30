@@ -227,6 +227,28 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 <button class="btn" onclick="saveNote()">📝 Nova anotação</button>
 <button class="btn" onclick="showNotes()">📚 Ver anotações</button>
 </div><p id="toolResult" class="sub">Aguardando ferramenta.</p></div>
+<div class="panel"><h2>INTELIGÊNCIA E UTILITÁRIOS</h2><div class="grid">
+<button class="btn primary" onclick="loadNews(true)">📰 Notícias em voz alta</button>
+<button class="btn" onclick="searchWeb()">🌐 Pesquisar na web</button>
+<button class="btn" onclick="searchYouTube()">▶ Buscar vídeo</button>
+<button class="btn" onclick="searchWiki()">📖 Enciclopédia</button>
+<button class="btn" onclick="translateText()">🌍 Tradutor</button>
+<button class="btn" onclick="openRoute()">🧭 Rotas no Maps</button>
+<button class="btn" onclick="startPomodoro()">🍅 Pomodoro 25 min</button>
+<button class="btn" onclick="toggleFocus()">🎯 Modo foco</button>
+<button class="btn" onclick="randomFact()">💡 Curiosidade</button>
+<button class="btn" onclick="dailyQuote()">✨ Frase do dia</button>
+<button class="btn" onclick="readScreen()">🔊 Ler conversa</button>
+<button class="btn" onclick="stopSpeech()">🔇 Parar voz</button>
+<button class="btn" onclick="copyLatestNote()">📋 Copiar última nota</button>
+<button class="btn" onclick="deleteNotes()">🗑 Apagar notas</button>
+<button class="btn" onclick="exportNotes()">📤 Exportar notas</button>
+<button class="btn" onclick="makeQR()">▦ Criar QR Code</button>
+<button class="btn" onclick="unitConvert()">📐 Converter unidades</button>
+<button class="btn" onclick="currencyConvert()">💱 Câmbio</button>
+<button class="btn" onclick="worldClock()">🕒 Horário mundial</button>
+</div><p id="extraResult" class="sub">19 recursos adicionais disponíveis. Notícias dependem de conexão.</p></div>
+<div class="panel"><h2>NOTÍCIAS DO MOMENTO</h2><p class="sub">Manchetes recentes via feed público. Toque para ouvir o resumo das manchetes.</p><button class="btn primary" onclick="loadNews(true)">ATUALIZAR E LER NOTÍCIAS</button><div id="newsList" class="sub" style="margin-top:12px">Nenhuma notícia carregada ainda.</div></div>
 </section>
 
 <section id="holo3d" class="hidden">
@@ -250,7 +272,7 @@ body.jarvis-speaking .hero{border-color:rgba(155,210,250,.34)}
 </div><p class="sub" id="holoPartInfo">Selecione uma peça para destacá-la no modelo.</p></div>
 <div class="vision-player hidden" id="holoCameraWrap" style="margin-top:12px"><video id="holoCamera" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video></div>
 <p class="sub" id="holo3dStatus" aria-live="polite">Modelo 3D pronto. Ative a câmera para experimentar os gestos.</p>
-<p class="sub">Gestos: mova a mão para girar o modelo; aproxime ou afaste o polegar e o indicador para ajustar a escala. A câmera funciona apenas nesta tela enquanto estiver ativada. Requer conexão para carregar o reconhecimento de mãos.</p>
+<p class="sub">Gestos: com as duas mãos visíveis, afaste-as para explodir as peças e aproxime-as para remontar. Com uma mão, gire o modelo; faça pinça para ajustar a escala. A câmera funciona apenas nesta tela enquanto estiver ativada. Requer conexão para carregar o reconhecimento de mãos.</p>
 </div>
 </section>
 
@@ -367,7 +389,7 @@ function closePublicStream(){
 
 
 /* Tesla Model S — modelo 3D conceitual com vista explodida */
-let holoRenderer=null,holoScene=null,holoCamera3D=null,holoCar=null,holoAuto=true,holoStream=null,holoLandmarker=null,holoGestureBusy=false,holoLastX=null,holoLastPinch=null,holoLastVideoTime=-1,holoAnim=null,holoExploded=false,holoParts={};
+let holoRenderer=null,holoScene=null,holoCamera3D=null,holoCar=null,holoAuto=true,holoStream=null,holoLandmarker=null,holoGestureBusy=false,holoLastX=null,holoLastPinch=null,holoLastVideoTime=-1,holoAnim=null,holoExploded=false,holoExplodeAmount=0,holoParts={};
 function makeHoloCar(){
  const root=new THREE.Group(),cyan=new THREE.MeshStandardMaterial({color:0x65cfff,metalness:.5,transparent:true,opacity:.74,wireframe:true}),bright=new THREE.MeshStandardMaterial({color:0xb4edff,transparent:true,opacity:.86,wireframe:true}),dark=new THREE.MeshStandardMaterial({color:0x327da8,transparent:true,opacity:.72,wireframe:true});
  function group(name){const g=new THREE.Group();g.name=name;root.add(g);holoParts[name]=g;return g}
@@ -391,19 +413,19 @@ function initHolo3D(){
  const grid=new THREE.GridHelper(8,24,0x2b83b5,0x17344f);grid.position.y=-.03;holoScene.add(grid);
  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;holoRenderer.setSize(r.width,r.height,false);holoCamera3D.aspect=r.width/r.height;holoCamera3D.updateProjectionMatrix()}
  if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else addEventListener('resize',resize);resize();
- const tick=()=>{holoAnim=requestAnimationFrame(tick);if(holoAuto&&!holoGestureBusy)holoCar.rotation.y+=.0025;Object.values(holoParts).forEach(g=>g.position.lerp(holoExploded?g.userData.explode:g.userData.base,.1));holoRenderer.render(holoScene,holoCamera3D)};tick();
+ const tick=()=>{holoAnim=requestAnimationFrame(tick);if(holoAuto&&!holoGestureBusy)holoCar.rotation.y+=.0025;Object.values(holoParts).forEach(g=>g.position.lerp(g.userData.base.clone().lerp(g.userData.explode,holoExplodeAmount),.16));holoRenderer.render(holoScene,holoCamera3D)};tick();
  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);holoLastX=e.clientX});canvas.addEventListener('pointermove',e=>{if(e.buttons&&holoLastX!==null){holoCar.rotation.y+=(e.clientX-holoLastX)*.012;holoLastX=e.clientX}});canvas.addEventListener('pointerup',()=>holoLastX=null);
 }
-function toggleHoloExplode(){holoExploded=!holoExploded;$('holo3dExplode').textContent=holoExploded?'RECOLHER PEÇAS':'EXPLODIR PEÇAS';$('holo3dStatus').textContent=holoExploded?'Vista explodida: componentes separados.':'Componentes reunidos.'}
-function focusHoloPart(name){if(!holoParts[name])return;holoExploded=true;$('holo3dExplode').textContent='RECOLHER PEÇAS';const labels={body:'Carroceria e estrutura externa.',battery:'Pacote de bateria sob o assoalho (conceitual).',motors:'Unidades de propulsão dianteira e traseira (conceituais).',wheels:'Rodas e cubos.',glass:'Teto e superfícies envidraçadas.',lights:'Conjuntos de iluminação.'};$('holoPartInfo').textContent=labels[name];$('holo3dStatus').textContent='Componente selecionado: '+name.toUpperCase()+'. Arraste o modelo para observar.'}
-function resetHolo3D(){if(holoCar){holoCar.rotation.set(0,0,0);holoCar.scale.setScalar(1)}holoExploded=false;Object.values(holoParts).forEach(g=>g.position.copy(g.userData.base));$('holo3dExplode').textContent='EXPLODIR PEÇAS';$('holoPartInfo').textContent='Selecione uma peça para destacá-la no modelo.';$('holo3dStatus').textContent='Modelo remontado e centralizado.'}
+function toggleHoloExplode(){holoExploded=!holoExploded;holoExplodeAmount=holoExploded?1:0;$('holo3dExplode').textContent=holoExploded?'RECOLHER PEÇAS':'EXPLODIR PEÇAS';$('holo3dStatus').textContent=holoExploded?'Vista explodida: componentes separados.':'Componentes reunidos.'}
+function focusHoloPart(name){if(!holoParts[name])return;holoExploded=true;holoExplodeAmount=1;$('holo3dExplode').textContent='RECOLHER PEÇAS';const labels={body:'Carroceria e estrutura externa.',battery:'Pacote de bateria sob o assoalho (conceitual).',motors:'Unidades de propulsão dianteira e traseira (conceituais).',wheels:'Rodas e cubos.',glass:'Teto e superfícies envidraçadas.',lights:'Conjuntos de iluminação.'};$('holoPartInfo').textContent=labels[name];$('holo3dStatus').textContent='Componente selecionado: '+name.toUpperCase()+'. Arraste o modelo para observar.'}
+function resetHolo3D(){if(holoCar){holoCar.rotation.set(0,0,0);holoCar.scale.setScalar(1)}holoExploded=false;holoExplodeAmount=0;Object.values(holoParts).forEach(g=>g.position.copy(g.userData.base));$('holo3dExplode').textContent='EXPLODIR PEÇAS';$('holoPartInfo').textContent='Selecione uma peça para destacá-la no modelo.';$('holo3dStatus').textContent='Modelo remontado e centralizado.'}
 function toggleHoloAuto(){holoAuto=!holoAuto;$('holo3dStatus').textContent=holoAuto?'Rotação automática ativada.':'Rotação automática pausada.'}
 async function startHoloCamera(){
  if(holoStream)return;if(!navigator.mediaDevices?.getUserMedia){$('holo3dStatus').textContent='Câmera indisponível neste navegador. Use HTTPS.';return}
  try{$('holo3dStatus').textContent='Solicitando permissão da câmera...';holoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});const video=$('holoCamera');video.srcObject=holoStream;await video.play();$('holoCameraWrap').classList.remove('hidden');$('holo3dState').textContent='CAMERA ONLINE';
- const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');holoLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:1});$('holo3dStatus').textContent='Gestos ativos: mova a mão para girar; pinça para aproximar ou afastar.';holoGestureBusy=true;processHoloGestures()
+ const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');holoLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2});$('holo3dStatus').textContent='Gestos ativos: afaste as duas mãos para separar as peças; aproxime para remontar. Uma mão gira o modelo.';holoGestureBusy=true;processHoloGestures()
  }catch(err){stopHoloCamera();$('holo3dStatus').textContent='Falha ao iniciar gestos: '+(err?.name==='NotAllowedError'?'permissão negada.':String(err?.message||err).slice(0,120))}}
-function processHoloGestures(){if(!holoStream||!holoLandmarker)return;const v=$('holoCamera');if(v.readyState>=2&&v.currentTime!==holoLastVideoTime){holoLastVideoTime=v.currentTime;try{const hand=holoLandmarker.detectForVideo(v,performance.now()).landmarks?.[0];if(hand){const x=1-hand[9].x;if(holoLastX!==null)holoCar.rotation.y+=(x-holoLastX)*4;holoLastX=x;const p=Math.hypot(hand[4].x-hand[8].x,hand[4].y-hand[8].y);if(holoLastPinch!==null)holoCar.scale.setScalar(THREE.MathUtils.clamp(holoCar.scale.x+(p-holoLastPinch)*1.5,.7,1.5));holoLastPinch=p}else{holoLastX=null;holoLastPinch=null}}catch{}}requestAnimationFrame(processHoloGestures)}
+function processHoloGestures(){if(!holoStream||!holoLandmarker)return;const v=$('holoCamera');if(v.readyState>=2&&v.currentTime!==holoLastVideoTime){holoLastVideoTime=v.currentTime;try{const hands=holoLandmarker.detectForVideo(v,performance.now()).landmarks||[];if(hands.length>=2){const a=hands[0][9],b=hands[1][9],dist=Math.hypot(a.x-b.x,a.y-b.y);const target=THREE.MathUtils.clamp((dist-.18)/.48,0,1);holoExplodeAmount+=(target-holoExplodeAmount)*.22;holoExploded=holoExplodeAmount>.5;$('holo3dExplode').textContent=holoExploded?'RECOLHER PEÇAS':'EXPLODIR PEÇAS';$('holo3dStatus').textContent='Controle por duas mãos: '+Math.round(holoExplodeAmount*100)+'% de separação. Afaste ou aproxime as mãos.';holoLastX=null;holoLastPinch=null}else if(hands.length===1){const hand=hands[0],x=1-hand[9].x;if(holoLastX!==null)holoCar.rotation.y+=(x-holoLastX)*4;holoLastX=x;const p=Math.hypot(hand[4].x-hand[8].x,hand[4].y-hand[8].y);if(holoLastPinch!==null)holoCar.scale.setScalar(THREE.MathUtils.clamp(holoCar.scale.x+(p-holoLastPinch)*1.5,.7,1.5));holoLastPinch=p}else{holoLastX=null;holoLastPinch=null}}catch{}}requestAnimationFrame(processHoloGestures)}
 function stopHoloCamera(){if(holoStream)holoStream.getTracks().forEach(t=>t.stop());holoStream=null;holoLandmarker?.close?.();holoLandmarker=null;holoLastX=null;holoLastPinch=null;holoGestureBusy=false;const v=$('holoCamera');if(v)v.srcObject=null;$('holoCameraWrap')?.classList.add('hidden');if($('holo3dState'))$('holo3dState').textContent='CORE STANDBY';if($('holo3dStatus'))$('holo3dStatus').textContent='Câmera desligada. Controle por toque continua disponível.'}
 
 function showPage(page,button){
@@ -594,12 +616,52 @@ async function askAI(promptText){
   if(current===requestNumber){$('status').textContent='● SISTEMA ONLINE';aiController=null}
  }
 }
+let focusMode=false,pomodoroId=null;
+function setExtra(t){$('extraResult').textContent=t;reply(t)}
+async function loadNews(speakIt=false){
+ $('newsList').textContent='Consultando manchetes...';
+ try{
+  const feed='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419');
+  const r=await fetch(feed);if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();
+  const items=(data.items||[]).slice(0,7);if(!items.length)throw Error('Feed sem manchetes');
+  $('newsList').innerHTML='';
+  items.forEach((item,i)=>{const p=document.createElement('p');p.style.cssText='padding:8px 0;border-bottom:1px solid rgba(140,180,220,.1)';const a=document.createElement('a');a.href=item.link;a.target='_blank';a.rel='noopener';a.style.color='#b9dfff';a.textContent=(i+1)+'. '+item.title;p.appendChild(a);$('newsList').appendChild(p)});
+  const spoken='Estas são algumas manchetes recentes. '+items.slice(0,5).map((x,i)=>(i+1)+': '+x.title).join('. ');
+  $('extraResult').textContent='Atualizado: '+new Date().toLocaleTimeString('pt-BR')+'. '+items.length+' manchetes carregadas.';
+  if(speakIt)reply(spoken);
+ }catch(e){$('newsList').textContent='Não consegui carregar o feed agora. Verifique a conexão e tente novamente.';reply('Não consegui consultar as notícias neste momento.')}
+}
+function searchWeb(){const q=prompt('O que devo pesquisar?');if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener')}
+function searchYouTube(){const q=prompt('Qual vídeo ou canal você procura?');if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener')}
+function searchWiki(){const q=prompt('Qual assunto deseja consultar?');if(q)window.open('https://pt.wikipedia.org/wiki/Especial:Pesquisar?search='+encodeURIComponent(q),'_blank','noopener')}
+function translateText(){const q=prompt('Texto para traduzir:');if(q)window.open('https://translate.google.com/?sl=auto&tl=pt&text='+encodeURIComponent(q)+'&op=translate','_blank','noopener')}
+function openRoute(){const q=prompt('Destino da rota:');if(q)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q),'_blank','noopener')}
+function startPomodoro(){if(pomodoroId)clearTimeout(pomodoroId);reply('Sessão de foco iniciada por 25 minutos.');pomodoroId=setTimeout(()=>{pomodoroId=null;reply('Sua sessão de foco terminou. Faça uma pausa.');},1500000)}
+function toggleFocus(){focusMode=!focusMode;document.body.style.filter=focusMode?'saturate(.65)':'none';setExtra(focusMode?'Modo foco visual ativado.':'Modo foco desativado.')}
+function randomFact(){const facts=['Polvos têm três corações.','A luz do Sol leva cerca de oito minutos para chegar à Terra.','A Antártida é o maior deserto do planeta.','O mel bem armazenado pode durar milhares de anos.','Um dia em Vênus é mais longo que seu ano.'];setExtra(facts[Math.floor(Math.random()*facts.length)])}
+function dailyQuote(){const q=['Grandes projetos começam com pequenos passos.','A curiosidade é o começo de toda descoberta.','Consistência transforma intenção em resultado.','Aprender algo novo amplia o mundo.'];setExtra(q[Math.floor(Math.random()*q.length)])}
+function readScreen(){const text=$('chat').innerText.replace(/^(JARVIS|VOCÊ):/gm,'');say(text.slice(-900)||'Não há conversa para ler.')}
+function stopSpeech(){if('speechSynthesis'in window)speechSynthesis.cancel();setSpeaking(false);message('Voz interrompida.')}
+function copyLatestNote(){const n=getNotes();if(!n.length){reply('Não há anotações para copiar.');return}navigator.clipboard?.writeText(n[n.length-1].text).then(()=>reply('Última anotação copiada.')).catch(()=>reply('Não foi possível copiar neste navegador.'))}
+function deleteNotes(){if(!confirm('Apagar todas as anotações salvas neste navegador?'))return;localStorage.removeItem('jarvis_notes');reply('Anotações apagadas.')}
+function exportNotes(){const n=getNotes();if(!n.length){reply('Não há anotações para exportar.');return}const blob=new Blob([n.map(x=>'['+x.date+'] '+x.text).join('\n\n')],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='anotacoes-jarvis.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);reply('Arquivo de anotações preparado.')}
+function makeQR(){const q=prompt('Texto ou link para o QR Code:');if(!q)return;window.open('https://quickchart.io/qr?size=260&text='+encodeURIComponent(q),'_blank','noopener');reply('Abrindo o QR Code.')}
+function unitConvert(){const raw=prompt('Digite valor e unidade (ex.: 10 km, 25 cm, 3 kg):');if(!raw)return;const m=raw.trim().match(/^([0-9.,]+)\s*(km|m|cm|mm|kg|g|c|f)$/i);if(!m){reply('Formato não reconhecido. Exemplos: 10 km, 25 cm, 3 kg, 20 C.');return}const v=Number(m[1].replace(',','.')),u=m[2].toLowerCase();let out='';const map={km:v*1000+' metros',m:v/1000+' quilômetros',cm:v/100+' metros',mm:v/10+' centímetros',kg:v*1000+' gramas',g:v/1000+' quilogramas',c:(v*9/5+32)+' graus Fahrenheit',f:((v-32)*5/9)+' graus Celsius'};out=map[u];setExtra(v+' '+u+' = '+out)}
+async function currencyConvert(){try{const raw=prompt('Valor em reais para converter em dólares:');if(!raw)return;const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||v<0)throw Error();const r=await fetch('https://open.er-api.com/v6/latest/BRL');if(!r.ok)throw Error();const d=await r.json();setExtra('R$ '+v.toFixed(2)+' equivalem a aproximadamente US$ '+(v*d.rates.USD).toFixed(2)+'. Cotação consultada agora; pode variar.')}catch{reply('Não consegui consultar o câmbio agora.')}}
+function worldClock(){const city=prompt('Fuso horário IANA (ex.: America/New_York, Europe/London, Asia/Tokyo):');if(!city)return;try{setExtra('Horário em '+city+': '+new Date().toLocaleString('pt-BR',{timeZone:city}))}catch{reply('Fuso horário não reconhecido.')}}
+
 function sendCommand(){
  const cmd=$('command').value.trim();if(!cmd)return;$('command').value='';message(cmd,'user');const c=cmd.toLowerCase();
  if(/spotify|tocar música|abrir música/.test(c)){const q=cmd.replace(/spotify|tocar música|abrir música|por favor/ig,'').trim();if(q){$('music').value=q;playSpotify()}else{openApp('spotify');reply('Abrindo Spotify.')}return}
  const apps=['youtube','whatsapp','instagram','discord','github','google','maps'];
  for(const app of apps){if(c.includes('abrir '+app)){openApp(app);reply('Abrindo '+app+'.');return}}
+ if(c.includes('notícia')||c.includes('manchete')){loadNews(true);return}
  if(c.includes('modo gamer')){toggleGame();return}
+ if(c.includes('modo foco')){toggleFocus();return}
+ if(c.includes('pomodoro')){startPomodoro();return}
+ if(c.includes('curiosidade')){randomFact();return}
+ if(c.includes('frase do dia')){dailyQuote();return}
+ if(c.includes('horário mundial')){worldClock();return}
  if(c.includes('holograma')||c.includes('modelo 3d')||c.includes('tesla')||c.includes('peças do carro')){showPage('holo3d',document.querySelector('nav button[data-page=holo3d]'));reply('Abrindo o explorador 3D do Tesla Model S. Você pode separar e inspecionar os componentes.');return}
  if(c.includes('que horas')||c.includes('horas são')){reply('Agora são '+new Date().toLocaleTimeString('pt-BR'));return}
  if(c.includes('que dia')||c.includes('data de hoje')){reply('Hoje é '+new Date().toLocaleDateString('pt-BR'));return}
