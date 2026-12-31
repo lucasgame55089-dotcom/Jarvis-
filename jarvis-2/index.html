@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020914"><title>J.A.R.V.I.S. 2.0</title>
+<style>
+:root{--cyan:#62dcff;--blue:#138bc2;--bg:#020914;--panel:#061629;--muted:#8aaec1;--line:#164666}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 42%,#082a49 0,#031324 42%,#01050d 100%);color:#dff8ff;font-family:system-ui,Arial,sans-serif}body{overflow-x:hidden}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #2a91b8;background:linear-gradient(180deg,#0a2941,#061426);border-radius:12px;padding:12px 16px;font-weight:700;letter-spacing:.06em}button:disabled{opacity:.5;cursor:wait}.app{min-height:100svh;padding:14px;display:flex;flex-direction:column;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:5px 2px 12px}.brand{font-size:clamp(22px,4vw,38px);font-weight:800;letter-spacing:.22em;color:#c8f4ff;text-shadow:0 0 18px #37cfff}.status{font-size:11px;color:#71e8ca;letter-spacing:.12em;text-align:right}.toolbar{display:flex;flex-wrap:wrap;gap:8px}.toolbar button{flex:1 1 130px}.primary{background:linear-gradient(180deg,#07517a,#063052);border-color:#58d9ff}.danger{border-color:#b65b70;background:linear-gradient(180deg,#422033,#1d1222)}.stage{position:relative;flex:1;min-height:440px;border:1px solid #2582a8;border-radius:22px;background:radial-gradient(ellipse at center,#0b2b48 0,#041426 48%,#020914 80%);overflow:hidden;display:grid;place-items:center}.stage:before,.stage:after{content:"";position:absolute;inset:7%;border:1px solid #164b6b;border-radius:50%;transform:scaleX(1.35);pointer-events:none}.stage:after{inset:16% 30%;transform:none;border-color:#1c6b8d}.orb{width:min(46vw,260px);aspect-ratio:1;border-radius:50%;border:2px solid #7ce7ff;box-shadow:0 0 22px #21b9ff, inset 0 0 40px #0d75aa;background:radial-gradient(circle at 50% 42%,#145c83,#06182d 70%);display:grid;place-items:center;z-index:2;position:relative}.orb button{border-radius:50%;width:100%;height:100%;background:transparent;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.core{width:24px;height:24px;border-radius:50%;background:#c7f8ff;box-shadow:0 0 20px 8px #26caff}.orb strong{font-size:12px;letter-spacing:.12em;max-width:150px}.rings{position:absolute;width:min(68vw,390px);aspect-ratio:1;border:1px solid #2786ad;border-radius:50%;transform:scaleY(.48);box-shadow:0 0 20px #0876a0}.stage-label{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#70bdd8;font-size:11px;letter-spacing:.3em;z-index:3}.video-wrap{position:absolute;inset:7% 9%;border:1px solid #23627e;background:#01060d;display:none;overflow:hidden;z-index:1}.video-wrap.live{display:block}.video-wrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.video-wrap canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}.video-tag{position:absolute;top:10px;left:12px;background:#00111dcc;color:#91eaff;padding:6px 9px;font-size:10px;letter-spacing:.12em;z-index:4}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#9eddf1;z-index:2;pointer-events:none;text-shadow:0 1px 5px #000}.overlay.hidden{display:none}.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:#041222dd;border:1px solid #153e59;border-radius:16px;padding:14px;min-height:100px}.panel h2{font-size:12px;letter-spacing:.16em;color:#9cddf3;margin:0 0 10px}.panel p{margin:5px 0;color:#91aebf;font-size:13px;overflow-wrap:anywhere}.error{color:#ffb7c5!important}.hint{color:#6e9bb1!important;font-size:11px!important}@media(max-width:650px){.app{padding:9px}.stage{min-height:420px}.panels{grid-template-columns:1fr}.video-wrap{inset:12% 3%}.orb{width:190px}.top{align-items:flex-start}}@media(orientation:landscape) and (max-height:600px){.app{min-height:100svh}.stage{min-height:250px}.panels{grid-template-columns:1fr 1fr}.orb{width:170px}.video-wrap{inset:4% 12%}}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><div class="brand">J.A.R.V.I.S. <span style="color:#57cfff">2.0</span></div><div class="status" id="topStatus">SISTEMA EM ESPERA</div></header>
+<nav class="toolbar"><button id="vrButton" class="primary">◈ ATIVAR MODO VR</button><button id="cameraButton">◉ LIGAR CÂMERA</button><button id="handsButton">✣ ATIVAR RASTREAMENTO</button><button id="exitButton">SAIR DO VR</button></nav>
+<section class="stage" id="stage" aria-label="Núcleo holográfico JARVIS">
+<div class="rings"></div><div class="video-wrap" id="videoWrap"><span class="video-tag" id="videoTag">SENSOR VISUAL</span><video id="cameraVideo" autoplay muted playsinline></video><canvas id="handCanvas"></canvas></div>
+<div class="orb" id="orb"><button id="orbButton" aria-label="Ligar ou desligar câmera"><span class="core"></span><strong id="orbLabel">TOQUE PARA LIGAR A CÂMERA</strong></button></div>
+<div class="overlay" id="overlay">SENSOR VISUAL EM ESPERA</div><div class="stage-label">J.A.R.V.I.S. / VISUAL INTERFACE</div></section>
+<section class="panels"><article class="panel"><h2>◈ ESTADO DO SENSOR</h2><p id="cameraState">Câmera desligada.</p><p id="permissionState" class="hint">A câmera só é solicitada quando você toca em LIGAR CÂMERA.</p></article><article class="panel"><h2>✣ RASTREAMENTO DE MÃOS</h2><p id="handState">Aguardando câmera.</p><p id="handCount">0 mãos detectadas</p></article><article class="panel"><h2>DIAGNÓSTICO</h2><p id="diagnostic">Nenhum erro registrado.</p></article><article class="panel"><h2>SISTEMA</h2><p>Interface local · sem chave de API</p><p class="hint">O rastreamento usa MediaPipe carregado pela internet. A câmera funciona sem IA generativa.</p></article></section>
+</main>
+<script type="module">
+const el=id=>document.getElementById(id);
+const state={stream:null,starting:false,tracker:null,raf:0,tracking:false,visionModule:null};
+function message(id,value,isError=false){const node=el(id);if(node){node.textContent=value;node.classList.toggle('error',isError)}}
+function setUi(on,starting=false){
+ el('cameraButton').textContent=starting?'CONECTANDO...':on?'◉ DESLIGAR CÂMERA':'◉ LIGAR CÂMERA';
+ el('cameraButton').disabled=starting;el('orbButton').disabled=starting;
+ el('orbLabel').textContent=starting?'CONECTANDO CÂMERA...':on?'TOQUE PARA DESLIGAR A CÂMERA':'TOQUE PARA LIGAR A CÂMERA';
+ el('videoWrap').classList.toggle('live',on);el('overlay').classList.toggle('hidden',on);
+}
+async function turnOnCamera(){
+ if(state.stream||state.starting)return;
+ state.starting=true;setUi(false,true);message('cameraState','Solicitando permissão da câmera...');message('diagnostic','Aguardando resposta do navegador.');message('topStatus','SOLICITANDO CÂMERA');
+ try{
+  if(!window.isSecureContext)throw new Error('Abra o Jarvis em HTTPS (GitHub Pages).');
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Este navegador não disponibiliza acesso à câmera.');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  state.stream=stream;const video=el('cameraVideo');video.srcObject=stream;video.muted=true;video.playsInline=true;
+  await video.play();
+  await new Promise((resolve,reject)=>{
+   if(video.readyState>=2&&video.videoWidth>0)return resolve();
+   const timeout=setTimeout(()=>reject(new Error('A câmera foi autorizada, mas não chegou nenhum quadro de vídeo em 10 segundos.')),10000);
+   const check=()=>{if(video.readyState>=2&&video.videoWidth>0){clearTimeout(timeout);video.removeEventListener('loadeddata',check);resolve()}};
+   video.addEventListener('loadeddata',check);check();
+  });
+  setUi(true);message('cameraState','Câmera ativa · '+video.videoWidth+' × '+video.videoHeight);message('permissionState','Permissão concedida pelo navegador.');message('diagnostic','Vídeo recebendo quadros normalmente.');message('topStatus','SENSOR VISUAL ONLINE');message('handState','Câmera pronta. Ative o rastreamento.');
+  stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(state.stream===stream)turnOffCamera('A transmissão foi encerrada pelo sistema.')},{once:true});
+ }catch(err){
+  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null}
+  setUi(false);const detail=(err?.name?err.name+': ':'')+(err?.message||String(err));
+  message('cameraState','Não foi possível iniciar a câmera.',true);message('permissionState','Confira a permissão de câmera do Chrome e do Android.',true);message('diagnostic',detail,true);message('topStatus','FALHA NO SENSOR');message('handState','Rastreamento indisponível até a câmera funcionar.');
+ }finally{state.starting=false;el('cameraButton').disabled=false;el('orbButton').disabled=false}
+}
+function turnOffCamera(reason='Câmera desligada pelo usuário.'){
+ stopHands();const stream=state.stream;state.stream=null;if(stream)stream.getTracks().forEach(t=>t.stop());
+ const video=el('cameraVideo');video.pause();video.srcObject=null;el('handCanvas').getContext('2d')?.clearRect(0,0,el('handCanvas').width,el('handCanvas').height);
+ setUi(false);message('cameraState',reason);message('topStatus','SISTEMA EM ESPERA');message('handState','Aguardando câmera.');message('handCount','0 mãos detectadas');
+}
+async function startHands(){
+ if(!state.stream){message('handState','Ligue a câmera antes de ativar o rastreamento.',true);return}
+ if(state.tracking)return;
+ try{
+  message('handState','Carregando rastreador de mãos...');message('topStatus','INICIANDO RASTREAMENTO');
+  if(!state.visionModule)state.visionModule=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+  const vision=state.visionModule;const files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  state.tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker_lite/float16/1/hand_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2});
+  state.tracking=true;el('handsButton').textContent='✣ DESATIVAR RASTREAMENTO';message('handState','Rastreamento ativo. Mostre as mãos à câmera.');message('topStatus','RASTREAMENTO ATIVO');detectHands();
+ }catch(err){state.tracking=false;state.tracker?.close?.();state.tracker=null;message('handState','Não foi possível carregar o rastreador.',true);message('diagnostic','MediaPipe: '+(err?.message||String(err)),true);message('topStatus','RASTREADOR INDISPONÍVEL')}
+}
+function detectHands(){
+ if(!state.tracking||!state.stream)return;
+ const video=el('cameraVideo'),canvas=el('handCanvas'),ctx=canvas.getContext('2d');
+ if(video.readyState>=2&&video.videoWidth){
+  const w=video.videoWidth,h=video.videoHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  try{const result=state.tracker.detectForVideo(video,performance.now());const hands=result.landmarks||[];message('handCount',hands.length+' '+(hands.length===1?'mão detectada':'mãos detectadas'));ctx.clearRect(0,0,w,h);ctx.strokeStyle='#6ee7ff';ctx.fillStyle='#e5fbff';ctx.lineWidth=Math.max(2,w/320);
+   const links=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+   for(const hand of hands){for(const chain of links){ctx.beginPath();chain.forEach((idx,i)=>{const p=hand[idx];if(i===0)ctx.moveTo(p.x*w,p.y*h);else ctx.lineTo(p.x*w,p.y*h)});ctx.stroke()}for(const p of hand){ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(2,w/150),0,Math.PI*2);ctx.fill()}}
+  }catch(err){message('diagnostic','Erro no rastreamento: '+(err?.message||String(err)),true)}
+ }
+ state.raf=requestAnimationFrame(detectHands);
+}
+function stopHands(){
+ state.tracking=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;state.tracker?.close?.();state.tracker=null;
+ el('handsButton').textContent='✣ ATIVAR RASTREAMENTO';const c=el('handCanvas');c.getContext('2d')?.clearRect(0,0,c.width,c.height);
+}
+function toggleHands(){if(state.tracking){stopHands();message('handState','Rastreamento desligado.');message('handCount','0 mãos detectadas');message('topStatus',state.stream?'SENSOR VISUAL ONLINE':'SISTEMA EM ESPERA')}else startHands()}
+function enterVR(){document.documentElement.requestFullscreen?.().catch(()=>{});try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch{};message('topStatus','MODO VR ATIVO');}
+function exitVR(){if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});try{screen.orientation?.unlock?.()}catch{};message('topStatus',state.stream?'SENSOR VISUAL ONLINE':'SISTEMA EM ESPERA')}
+el('cameraButton').addEventListener('click',()=>state.stream?turnOffCamera():turnOnCamera());
+el('orbButton').addEventListener('click',()=>state.stream?turnOffCamera():turnOnCamera());
+el('handsButton').addEventListener('click',toggleHands);el('vrButton').addEventListener('click',enterVR);el('exitButton').addEventListener('click',exitVR);
+window.addEventListener('pagehide',()=>{stopHands();if(state.stream)state.stream.getTracks().forEach(t=>t.stop())});
+</script></body></html>
