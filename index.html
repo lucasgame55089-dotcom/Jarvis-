@@ -1585,7 +1585,7 @@ async function startComputerVision(){
 function toggleComputerVision(){if(computerVisionStream||computerVisionStarting){stopComputerVision();reply('Câmera desligada.')}else startComputerVision()}
 // Libera a câmera ao sair da página ou quando o navegador envia a aba para segundo plano.
 window.addEventListener('pagehide',()=>{try{stopComputerVision()}catch{}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&computerVisionStream){stopComputerVision();if($('computerStatus'))$('computerStatus').textContent='CÂMERA PAUSADA · ABA EM SEGUNDO PLANO'}});
+// Não desligar a câmera em visibilitychange: no Android, a tela de permissão/retorno do navegador pode disparar esse evento durante a inicialização. A câmera continua sendo liberada em pagehide e ao sair do modo VR.
 function stopComputerVision(){
  ++computerVisionGeneration;computerVisionStarting=false;cancelAnimationFrame(vrHandFrame);vrHandLandmarker?.close?.();vrHandLandmarker=null;vrLastVideoTime=-1;if($('vrHandCanvas'))$('vrHandCanvas').getContext('2d')?.clearRect(0,0,$('vrHandCanvas').width,$('vrHandCanvas').height);if($('vrHandCount'))$('vrHandCount').textContent='0 MÃOS';if($('computerListening'))$('computerListening').textContent='RASTREAMENTO DESATIVADO';if($('vrGestureInfo'))$('vrGestureInfo').textContent='Rastreamento desligado.';setComputerVisionAuto(false);if(computerVisionRequest){computerVisionRequest.abort();computerVisionRequest=null}
  const stream=computerVisionStream;computerVisionStream=null;if(stream)stream.getTracks().forEach(t=>t.stop());computerVisionAnalyzing=false;const video=$('computerVisionVideo');if(video){video.pause();video.srcObject=null}
