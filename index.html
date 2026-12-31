@@ -1528,66 +1528,157 @@ const computerVisionLookupCache=Object.create(null);
 function setComputerVisionState(v){const e=$('computerVisionState');if(e)e.textContent=v}
 function setComputerVisionButton(mode){const b=$('computerVisionToggle');if(b){b.disabled=mode==='starting';b.setAttribute('aria-pressed',mode==='on'?'true':'false');b.setAttribute('aria-label',mode==='on'?'Desligar câmera pelo holograma':mode==='starting'?'Conectando câmera':'Ligar câmera pelo holograma');const label=$('computerOrbCameraLabel');if(label)label.textContent=mode==='starting'?'CONECTANDO CÂMERA...':mode==='on'?'TOQUE PARA DESLIGAR A CÂMERA':'TOQUE PARA LIGAR A CÂMERA';b.classList.toggle('camera-active',mode==='on');b.classList.toggle('camera-starting',mode==='starting')}const control=$('vrCameraControl');if(control){control.disabled=mode==='starting';control.textContent=mode==='starting'?'CONECTANDO...':mode==='on'?'◉ DESLIGAR CÂMERA':'◉ LIGAR CÂMERA';control.setAttribute('aria-pressed',mode==='on'?'true':'false')}const analyze=$('vrAnalyzeControl');if(analyze)analyze.disabled=mode!=='on'||computerVisionAnalyzing;}
 function setComputerVisionAuto(v){computerVisionAuto=!!v;const b=$('computerVisionAuto');if(b)b.textContent=computerVisionAuto?'AUTO: ON':'AUTO: OFF';if(!computerVisionAuto){clearTimeout(computerVisionTimer);computerVisionTimer=null}}
-function waitForCamera(video){return new Promise((resolve,reject)=>{if(video.readyState>=1&&video.videoWidth)return resolve();let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);video.removeEventListener('loadedmetadata',ok);video.removeEventListener('error',bad);e?reject(e):resolve()};const ok=()=>finish(),bad=()=>finish(Error('O navegador não conseguiu exibir o vídeo.'));const timer=setTimeout(()=>finish(Error('A câmera não enviou imagem a tempo.')),9000);video.addEventListener('loadedmetadata',ok,{once:true});video.addEventListener('error',bad,{once:true})})}
-let vrHandLandmarker=null,vrHandFrame=0,vrLastVideoTime=-1,vrLastDetectAt=0;
+function waitForCamera(video,timeoutMs=12000){
+ return new Promise((resolve,reject)=>{
+  if(!video){reject(new Error('Elemento de vídeo não encontrado.'));return}
+  let done=false;
+  const cleanup=()=>{clearTimeout(timer);clearInterval(check);['loadedmetadata','loadeddata','canplay','playing','error'].forEach(ev=>video.removeEventListener(ev,onEvent))};
+  const finish=(err)=>{if(done)return;done=true;cleanup();err?reject(err):resolve()};
+  const ready=()=>video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0;
+  const onEvent=()=>{if(video.error){finish(new Error('O navegador reportou erro ao decodificar o vídeo.'));return}if(ready())finish()};
+  const check=setInterval(onEvent,120);
+  const timer=setTimeout(()=>finish(new Error('A câmera foi autorizada, mas não entregou quadros de vídeo em '+(timeoutMs/1000)+' segundos.')),timeoutMs);
+  ['loadedmetadata','loadeddata','canplay','playing','error'].forEach(ev=>video.addEventListener(ev,onEvent));
+  onEvent();
+ });
+}
 async function startVRHandTracking(video,token){
+ if(vrHandLandmarker||vrHandTrackingStarting)return;vrHandTrackingStarting=true;
  try{const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');if(token!==computerVisionGeneration||!computerVisionStream)return;
  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');if(token!==computerVisionGeneration||!computerVisionStream)return;
  vrHandLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker_lite/float16/1/hand_landmarker_lite.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2});
  if(token!==computerVisionGeneration||!computerVisionStream){vrHandLandmarker?.close?.();vrHandLandmarker=null;return}
  const gesture=$('vrGestureInfo');if(gesture)gesture.textContent='Rastreamento ativo. Mostre uma ou as duas mãos para a câmera.';const listening=$('computerListening');if(listening)listening.textContent='RASTREAMENTO DE MÃOS ATIVO';processVRHands(video,token);
- }catch(e){if(token===computerVisionGeneration&&computerVisionStream){const gesture=$('vrGestureInfo');if(gesture)gesture.textContent='Câmera ativa, mas o rastreador não carregou. Verifique a conexão e tente novamente.';const listening=$('computerListening');if(listening)listening.textContent='RASTREAMENTO INDISPONÍVEL'}}
+ }catch(e){if(token===computerVisionGeneration&&computerVisionStream){const gesture=$('vrGestureInfo');if(gesture)gesture.textContent='Câmera ativa, mas o rastreador não carregou. Verifique a conexão e tente novamente.';const listening=$('computerListening');if(listening)listening.textContent='RASTREAMENTO INDISPONÍVEL'}}finally{vrHandTrackingStarting=false}
 }
 function processVRHands(video,token){
  if(token!==computerVisionGeneration||!computerVisionStream||!vrHandLandmarker)return;const canvas=$('vrHandCanvas'),ctx=canvas?.getContext('2d');
  if(ctx&&video.readyState>=2&&video.currentTime!==vrLastVideoTime&&performance.now()-vrLastDetectAt>=80){vrLastVideoTime=video.currentTime;vrLastDetectAt=performance.now();const w=video.videoWidth||640,h=video.videoHeight||480;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);
  try{const hands=vrHandLandmarker.detectForVideo(video,performance.now()).landmarks||[];const handCount=$('vrHandCount');if(handCount)handCount.textContent=hands.length+' '+(hands.length===1?'MÃO':'MÃOS');
- hands.forEach(hand=>{ctx.strokeStyle='#63e6ff';ctx.fillStyle='#d9fbff';ctx.lineWidth=Math.max(2,w/320);for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){ctx.beginPath();chain.forEach((id,i)=>{const p=hand[id];i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h)});ctx.stroke()}hand.forEach(p=>{ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(2,w/150),0,Math.PI*2);ctx.fill()})});
- const gestureInfo=$('vrGestureInfo');if(gestureInfo)gestureInfo.textContent=hands.length===2?'Duas mãos detectadas. Rastreamento espacial funcionando.':hands.length===1?'Uma mão detectada. Os pontos acompanham seus movimentos.':'Aponte uma ou as duas mãos para a câmera.';
- }catch{}}
- vrHandFrame=requestAnimationFrame(()=>processVRHands(video,token));
+ hands.forEach(hand=>{ctx.strokeStyle='#63e6ff';ctx.fillStyle='#d9fbff';ctx.lineWidth=Math.max(2,w/320);for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){ctx.beginPath();chain.forEach((id,i)=>{const p=hand[id];i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h)});ctx.stroke()}hand.forEach(p=>{ctx.begfunction completeComputerVisionStart(video,token){
+ if(token!==computerVisionGeneration||!computerVisionStream)return;
+ setComputerVisionButton('on');
+ if($('computerVisionAnalyze'))$('computerVisionAnalyze').disabled=false;
+ if($('vrAnalyzeControl'))$('vrAnalyzeControl').disabled=false;
+ if($('computerVisionPlaceholder'))$('computerVisionPlaceholder').textContent='CÂMERA ATIVA';
+ setComputerVisionState('OPTICAL SENSOR / ONLINE');
+ if($('computerVisionResults'))$('computerVisionResults').textContent=localStorage.getItem('jarvis_key')?'Câmera pronta. Toque em PESQUISAR O QUE ESTOU VENDO.':'Câmera pronta. Configure Gemini em Ajustes para pesquisar o que aparece na imagem.';
+ if($('computerStatus'))$('computerStatus').textContent='CÂMERA ONLINE · VISÃO ATIVA';
+ if(!vrHandLandmarker&&!vrHandTrackingStarting)startVRHandTracking(video,token);
+}
+async function resumeComputerVisionPlayback(){
+ const video=$('computerVisionVideo'),stream=computerVisionStream,token=computerVisionGeneration;
+ if(!stream||!video){reply('Não há transmissão de câmera pronta. Desligue e tente ligar novamente.');return}
+ try{
+  video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=stream;
+  await video.play();
+  await waitForCamera(video);
+  if(token!==computerVisionGeneration||computerVisionStream!==stream)return;
+  completeComputerVisionStart(video,token);
+  if($('vrGestureInfo'))$('vrGestureInfo').textContent='Vídeo iniciado. Mostre suas mãos para começar o rastreamento.';
+  reply('Vídeo da câmera iniciado. O rastreamento de mãos está sendo preparado.');
+ }catch(err){
+  if(token!==computerVisionGeneration)return;
+  setComputerVisionButton('on');
+  setComputerVisionState('CAMERA CONNECTED / VIDEO WAITING');
+  if($('computerVisionPlaceholder'))$('computerVisionPlaceholder').textContent='CÂMERA CONECTADA · TOQUE PARA TENTAR NOVAMENTE';
+  const detail=(err?.name||'Erro')+': '+String(err?.message||err).slice(0,180);
+  if($('computerVisionResults'))$('computerVisionResults').textContent='A câmera foi autorizada e continua conectada, mas o vídeo ainda não começou. Toque no botão novamente para tentar reproduzir. Diagnóstico: '+detail;
+  if($('computerStatus'))$('computerStatus').textContent='CÂMERA CONECTADA · VÍDEO AGUARDANDO';
+ }
 }
 async function startComputerVision(){
- if(computerVisionStream||computerVisionStarting)return;
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige HTTPS e suporte do navegador. Abra pelo GitHub Pages.');return}
- computerVisionStarting=true;const token=++computerVisionGeneration,video=$('computerVisionVideo'),panel=$('helmetCameraPanel'),placeholder=$('computerVisionPlaceholder');setComputerVisionButton('starting');if($('computerStatus'))$('computerStatus').textContent='SOLICITANDO PERMISSÃO DA CÂMERA';setComputerVisionState('REQUESTING CAMERA ACCESS');if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';let stream=null;
+ if(computerVisionStream){const v=$('computerVisionVideo');if(v?.paused)return resumeComputerVisionPlayback();return}
+ if(computerVisionStarting)return;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){reply('A câmera exige HTTPS e suporte do navegador. Abra pelo GitHub Pages em uma aba do Chrome.');return}
+ const video=$('computerVisionVideo'),panel=$('helmetCameraPanel'),placeholder=$('computerVisionPlaceholder');
+ if(!video){reply('Erro interno: o elemento de vídeo do modo VR não foi encontrado.');return}
+ computerVisionStarting=true;
+ const token=++computerVisionGeneration;
+ setComputerVisionButton('starting');setComputerVisionState('REQUESTING CAMERA ACCESS');
+ if($('computerStatus'))$('computerStatus').textContent='SOLICITANDO PERMISSÃO DA CÂMERA';
+ if(placeholder)placeholder.textContent='SOLICITANDO ACESSO À CÂMERA...';
+ let stream=null;
  try{
-  // Libera qualquer câmera usada pelo holograma 3D antes de pedir o sensor VR.
+  // Encerra somente a câmera auxiliar do holograma antes de abrir a câmera VR.
   if(typeof stopHoloCamera==='function')stopHoloCamera();
-  await new Promise(resolve=>setTimeout(resolve,350));
-  if(!video)throw Error('Painel de vídeo não encontrado.');
-  const options=[
+  await new Promise(resolve=>setTimeout(resolve,180));
+  const constraints=[
    {audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:20}}},
    {audio:false,video:{facingMode:{ideal:'environment'}}},
    {audio:false,video:true}
   ];
-  let last=null;
-  for(let i=0;i<options.length;i++){
-   try{stream=await navigator.mediaDevices.getUserMedia(options[i]);break}
-   catch(e){
-    last=e;
-    if(['NotAllowedError','SecurityError'].includes(e?.name))throw e;
-    // Android às vezes mantém o sensor ocupado por alguns instantes ao trocar de câmera.
-    if(e?.name==='NotReadableError'&&i<options.length-1)await new Promise(resolve=>setTimeout(resolve,900));
-   }
+  let lastError=null;
+  for(let i=0;i<constraints.length;i++){
+   try{stream=await navigator.mediaDevices.getUserMedia(constraints[i]);break}
+   catch(err){lastError=err;if(['NotAllowedError','SecurityError','NotFoundError'].includes(err?.name))throw err;if(err?.name==='NotReadableError'&&i<constraints.length-1)await new Promise(resolve=>setTimeout(resolve,700))}
   }
-  if(!stream)throw(last||Error('Nenhuma câmera disponível.'));if(token!==computerVisionGeneration){stream.getTracks().forEach(t=>t.stop());return}
-  computerVisionStream=stream;stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(computerVisionStream===stream){stopComputerVision();setComputerVisionState('CAMERA DISCONNECTED')}},{once:true}));
-  video.muted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=stream;panel?.classList.add('live');await waitForCamera(video);await video.play();if(token!==computerVisionGeneration)return;
-  setComputerVisionButton('on');if($('computerVisionAnalyze'))$('computerVisionAnalyze').disabled=false;setComputerVisionButton('on');startVRHandTracking(video,token);if(placeholder)placeholder.textContent='CÂMERA ATIVA';setComputerVisionState('OPTICAL SENSOR / ONLINE');
-  if($('computerVisionResults'))$('computerVisionResults').textContent=localStorage.getItem('jarvis_key')?'Câmera pronta. Toque em PESQUISAR O QUE ESTOU VENDO.':'Câmera pronta. Configure Gemini em Ajustes para pesquisar o que aparece na imagem.';
-  if($('computerStatus'))$('computerStatus').textContent='CÂMERA ONLINE · VISÃO ATIVA';reply('Câmera ativada. Rastreamento de mãos iniciado. Você pode pesquisar o que aparece no visor.');
+  if(!stream)throw(lastError||new Error('O navegador não retornou uma transmissão de câmera.'));
+  if(token!==computerVisionGeneration){stream.getTracks().forEach(track=>track.stop());return}
+  computerVisionStream=stream;
+  const track=stream.getVideoTracks()[0];
+  if(track)track.addEventListener('ended',()=>{
+   if(computerVisionStream===stream){
+    stopComputerVision();
+    setComputerVisionState('CAMERA DISCONNECTED');
+    if($('computerStatus'))$('computerStatus').textContent='CÂMERA DESCONECTADA';
+   }
+  },{once:true});
+  video.muted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('playsinline','');video.srcObject=stream;
+  panel?.classList.add('live');
+  // Alguns navegadores Android entregam a permissão antes de liberar o primeiro quadro.
+  // Se play() for bloqueado, mantemos a transmissão aberta e oferecemos uma segunda tentativa.
+  try{
+   await video.play();
+   await waitForCamera(video);
+  }catch(playError){
+   if(token!==computerVisionGeneration)return;
+   setComputerVisionButton('on');setComputerVisionState('CAMERA CONNECTED / VIDEO WAITING');
+   if(placeholder)placeholder.textContent='CÂMERA CONECTADA · TOQUE PARA INICIAR O VÍDEO';
+   if($('computerVisionResults'))$('computerVisionResults').textContent='A permissão foi concedida e a câmera continua conectada, mas o navegador ainda não iniciou o vídeo. Toque no holograma ou em LIGAR CÂMERA para tentar novamente. Diagnóstico: '+(playError?.name||'Erro')+': '+String(playError?.message||playError).slice(0,150);
+   if($('computerStatus'))$('computerStatus').textContent='CÂMERA CONECTADA · VÍDEO AGUARDANDO';
+   if($('vrGestureInfo'))$('vrGestureInfo').textContent='A câmera foi autorizada. Toque novamente para iniciar a imagem e o rastreamento.';
+   return;
+  }
+  if(token!==computerVisionGeneration||computerVisionStream!==stream)return;
+  completeComputerVisionStart(video,token);
+  if($('vrGestureInfo'))$('vrGestureInfo').textContent='Câmera ativa. Preparando rastreamento de mãos...';
+  reply('Câmera ativada. Preparando o rastreamento de mãos.');
  }catch(err){
-  if(stream)stream.getTracks().forEach(t=>t.stop());if(token!==computerVisionGeneration)return;computerVisionStream=null;if(video){video.pause();video.srcObject=null}panel?.classList.remove('live');if(placeholder)placeholder.textContent='VISUAL SENSOR OFFLINE';setComputerVisionState('CAMERA ACCESS ERROR');
-  const why=err?.name==='NotAllowedError'?'permissão negada. No Android, abra as permissões do Chrome e permita a câmera para este site.':err?.name==='NotFoundError'?'nenhuma câmera foi encontrada no aparelho.':err?.name==='NotReadableError'?'a câmera continua ocupada. Feche outros apps que usam a câmera e tente novamente.':err?.name==='OverconstrainedError'?'o aparelho não aceitou as configurações da câmera. Tente novamente.':err?.name==='SecurityError'?'acesso bloqueado. Abra o endereço oficial do GitHub Pages em HTTPS.':String(err?.message||err).slice(0,160);const msg='ERRO DE ACESSO À CÂMERA ('+(err?.name||'Erro')+'): '+why;if($('computerVisionResults'))$('computerVisionResults').textContent=msg;if($('computerStatus'))$('computerStatus').textContent='CÂMERA OFFLINE · '+(err?.name||'ERRO');if($('vrGestureInfo'))$('vrGestureInfo').textContent='Falha ao iniciar câmera. Confira a mensagem de erro acima e as permissões do Chrome.';reply(msg);
- }finally{if(token===computerVisionGeneration){computerVisionStarting=false;if(!computerVisionStream)setComputerVisionButton('off')}}
+  if(token!==computerVisionGeneration)return;
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  computerVisionStream=null;
+  video.pause();video.srcObject=null;panel?.classList.remove('live');
+  if(placeholder)placeholder.textContent='VISUAL SENSOR OFFLINE';
+  setComputerVisionState('CAMERA ACCESS ERROR');
+  const name=err?.name||'Erro';
+  const reasons={
+   NotAllowedError:'permissão negada. Permita a câmera para o Chrome e para este site.',
+   NotFoundError:'nenhuma câmera foi encontrada no aparelho.',
+   NotReadableError:'a câmera está ocupada por outro aplicativo. Feche os outros apps que usam a câmera e tente novamente.',
+   OverconstrainedError:'o aparelho não aceitou as configurações solicitadas. Tente novamente.',
+   SecurityError:'acesso bloqueado. Abra o site oficial do GitHub Pages em HTTPS.'
+  };
+  const msg='ERRO DE ACESSO À CÂMERA ('+name+'): '+(reasons[name]||String(err?.message||err).slice(0,180));
+  if($('computerVisionResults'))$('computerVisionResults').textContent=msg;
+  if($('computerStatus'))$('computerStatus').textContent='CÂMERA OFFLINE · '+name;
+  if($('vrGestureInfo'))$('vrGestureInfo').textContent='Falha ao iniciar a câmera. O diagnóstico acima informa o motivo retornado pelo navegador.';
+  setComputerVisionButton('off');reply(msg);
+ }finally{
+  if(token===computerVisionGeneration)computerVisionStarting=false;
+ }
 }
-function toggleComputerVision(){if(computerVisionStream||computerVisionStarting){stopComputerVision();reply('Câmera desligada.')}else startComputerVision()}
-// Libera a câmera ao sair da página ou quando o navegador envia a aba para segundo plano.
-window.addEventListener('pagehide',()=>{try{stopComputerVision()}catch{}});
-// Não desligar a câmera em visibilitychange: no Android, a tela de permissão/retorno do navegador pode disparar esse evento durante a inicialização. A câmera continua sendo liberada em pagehide e ao sair do modo VR.
+function toggleComputerVision(){
+ if(computerVisionStarting)return;
+ if(computerVisionStream){
+  const video=$('computerVisionVideo');
+  if(video?.paused){resumeComputerVisionPlayback();return}
+  stopComputerVision();reply('Câmera desligada.');return;
+ }
+ startComputerVision();
+}
 function stopComputerVision(){
- ++computerVisionGeneration;computerVisionStarting=false;cancelAnimationFrame(vrHandFrame);vrHandLandmarker?.close?.();vrHandLandmarker=null;vrLastVideoTime=-1;if($('vrHandCanvas'))$('vrHandCanvas').getContext('2d')?.clearRect(0,0,$('vrHandCanvas').width,$('vrHandCanvas').height);if($('vrHandCount'))$('vrHandCount').textContent='0 MÃOS';if($('computerListening'))$('computerListening').textContent='RASTREAMENTO DESATIVADO';if($('vrGestureInfo'))$('vrGestureInfo').textContent='Rastreamento desligado.';setComputerVisionAuto(false);if(computerVisionRequest){computerVisionRequest.abort();computerVisionRequest=null}
+ ++computerVisionGeneration;computerVisionStarting=false;vrHandTrackingStarting=false;cancelAnimationFrame(vrHandFrame);vrHandLandmarker?.close?.();vrHandLandmarker=null;vrLastVideoTime=-1;if($('vrHandCanvas'))$('vrHandCanvas').getContext('2d')?.clearRect(0,0,$('vrHandCanvas').width,$('vrHandCanvas').height);if($('vrHandCount'))$('vrHandCount').textContent='0 MÃOS';if($('computerListening'))$('computerListening').textContent='RASTREAMENTO DESATIVADO';if($('vrGestureInfo'))$('vrGestureInfo').textContent='Rastreamento desligado.';setComputerVisionAuto(false);if(computerVisionRequest){computerVisionRequest.abort();computerVisionRequest=null}
  const stream=computerVisionStream;computerVisionStream=null;if(stream)stream.getTracks().forEach(t=>t.stop());computerVisionAnalyzing=false;const video=$('computerVisionVideo');if(video){video.pause();video.srcObject=null}
  $('helmetCameraPanel')?.classList.remove('live');setComputerVisionButton('off');if($('computerVisionAnalyze'))$('computerVisionAnalyze').disabled=true;if($('vrAnalyzeControl'))$('vrAnalyzeControl').disabled=true;setComputerVisionState('OPTICAL SENSOR / STANDBY');
  if($('computerVisionPlaceholder'))$('computerVisionPlaceholder').innerHTML='VISUAL SENSOR OFFLINE<br><small>ATIVE A CÂMERA PARA INICIAR A VISÃO J.A.R.V.I.S.</small>';if($('computerVisionResults'))$('computerVisionResults').textContent='Câmera desligada. Aguardando nova ativação.';if($('computerVisionCount'))$('computerVisionCount').textContent='0 DETECTADOS';
